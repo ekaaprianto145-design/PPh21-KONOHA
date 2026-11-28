@@ -621,11 +621,11 @@
           </div>
           <div class="menu-tile" onclick="pindahHalaman('hitung')">
             <h3>📊 2. Tabel Perhitungan PPh 21 & Tahunan</h3>
-            <p>Pantau bruto bulanan, PPh 21 TER, pendapatan pokok + BPJS PT setahun, biaya jabatan, neto, PKP, dan PPh 21 setahun.</p>
+            <p>Pantau bruto bulanan, PPh 21 TER, potongan BPJS karyawan, biaya jabatan, neto, PKP, PPh 21 setahun, dan Take Home Pay.</p>
           </div>
           <div class="menu-tile" onclick="pindahHalaman('slip')">
             <h3>🧾 3. Slip Gaji Bulanan & 12 Bulan</h3>
-            <p>Tampilan slip gaji bulanan (Karyawan & Perusahaan) serta slip 12 bulan/tahunan lengkap dengan rincian tahunan & Take Home Pay.</p>
+            <p>Tampilan slip gaji bulanan maupun 12 bulan/tahunan dengan pengurangan BPJS karyawan 1 bulan & rincian Take Home Pay.</p>
           </div>
         </div>
       </section>
@@ -717,7 +717,7 @@
             <div>
               <h2 style="color: var(--naruto-gold);">📊 Tabel Perhitungan PPh 21 Bulanan & 12 Bulan (Setahun)</h2>
               <p style="color: var(--text-muted); font-size:0.88rem;">
-                Pendapatan pokok + BPJS PT (Kes 4%, JHT 3,7%, JP 2%) disetahunkan sebagai dasar Biaya Jabatan (5%, maks. Rp6.000.000), Penghasilan Neto, PTKP, PKP, dan PPh 21 Setahun.
+                Take Home Pay bulanan & 12 bulan sudah mengurangkan potongan BPJS Karyawan 1 bulan (Kes 1% + JHT 2% + JP 1%). Pendapatan pokok + BPJS PT (Kes 4%, JHT 3,7%, JP 2%) disetahunkan sebagai dasar Biaya Jabatan (5%, maks. Rp6.000.000).
               </p>
             </div>
             <div style="display:flex; gap:8px;">
@@ -743,6 +743,7 @@
                   <th class="num">Bruto Bulanan</th>
                   <th class="num">Tarif TER</th>
                   <th class="num">PPh 21 (Bln)</th>
+                  <th class="num">BPJS Kry (Bln)</th>
                   <th class="num">THP Bulanan</th>
                   <th class="num">Pend. Pokok+BPJS PT (Thn)</th>
                   <th class="num">Biaya Jabatan</th>
@@ -1306,12 +1307,16 @@
       const gapok = Number(item.gapok) || 0;
       const thrMaster = Number(item.thr) || 0;
 
+      // Dasar BPJS dibulatkan ke bawah per kelipatan Rp100.000
       const dasarBpjs = Math.floor(gapok / 100000) * 100000;
 
+      // Potongan BPJS Karyawan (1 bulan)
       const bpjsKesKryBln = Math.round(dasarBpjs * 0.01);
       const jhtKryBln = Math.round(dasarBpjs * 0.02);
       const jpKryBln = Math.round(dasarBpjs * 0.01);
+      const totalBpjsKryBln = bpjsKesKryBln + jhtKryBln + jpKryBln;
 
+      // Iuran BPJS Perusahaan (1 bulan)
       const bpjsKesPtBln = Math.round(dasarBpjs * 0.04);
       const jhtPtBln = Math.round(dasarBpjs * 0.037);
       const jpPtBln = Math.round(dasarBpjs * 0.02);
@@ -1327,7 +1332,8 @@
       const tarifTer = cariTarifTER(item.ter, brutoBulanan);
       const pphBulanan = Math.round(brutoBulanan * tarifTer);
 
-      const totalPotonganBulanan = pphBulanan;
+      // Potongan bulanan mencakup PPh 21 + BPJS Karyawan 1 bulan
+      const totalPotonganBulanan = pphBulanan + totalBpjsKryBln;
       const takeHomePayBulanan = Math.max(0, brutoBulanan - totalPotonganBulanan);
 
       const pphJanNovList = BULAN_OPTIONS.slice(0, 11).map((labelBln, idx) => {
@@ -1355,7 +1361,9 @@
 
       const selisihPphSetahunMinusJanNov = pphSetahun - totalPphJanNov;
       const penerimaanDesember = gapok + thrMaster + tunjanganDesember;
-      const thp12Bulan = penerimaanDesember - selisihPphSetahunMinusJanNov;
+
+      // Slip 12 bulan juga dikurangi BPJS karyawan 1 bulan (Kes 1% + JHT 2% + JP 1%)
+      const thp12Bulan = penerimaanDesember - selisihPphSetahunMinusJanNov - totalBpjsKryBln;
 
       return {
         ...item,
@@ -1366,6 +1374,7 @@
         bpjsKesKryBln,
         jhtKryBln,
         jpKryBln,
+        totalBpjsKryBln,
         bpjsKesPtBln,
         jhtPtBln,
         jpPtBln,
@@ -1653,6 +1662,7 @@
             <td class="num"><strong>${formatRupiah(k.brutoBulanan)}</strong></td>
             <td class="num">${formatPersen(k.tarifTer)}</td>
             <td class="num">${formatRupiah(k.pphBulanan)}</td>
+            <td class="num">${formatRupiah(k.totalBpjsKryBln)}</td>
             <td class="num"><strong>${formatRupiah(k.takeHomePayBulanan)}</strong></td>
             <td class="num">${formatRupiah(k.pendapatanPokokBpjsThn)}</td>
             <td class="num">${formatRupiah(k.biayaJab)}</td>
@@ -1732,35 +1742,35 @@
           <table class="slip-table">
             <thead>
               <tr>
-                <th style="text-align:left; width:40%;">DESKRIPSI</th>
-                <th colspan="2">KARYAWAN</th>
-                <th colspan="2">PERUSAHAAN</th>
+                <th style="text-align:left; width:42%;">DESKRIPSI</th>
+                <th colspan="2">POTONGAN KARYAWAN</th>
+                <th colspan="2">PENDAPATAN / PERUSAHAAN</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td>Gaji Pokok</td>
-                <td style="border-right:none; width:28px;">Rp</td>
-                <td style="border-left:none; text-align:right;">${formatNominalPolos(k.gapok)}</td>
                 <td style="border-right:none; width:28px;"></td>
                 <td style="border-left:none; text-align:right;"></td>
+                <td style="border-right:none; width:28px;">Rp</td>
+                <td style="border-left:none; text-align:right;">${formatNominalPolos(k.gapok)}</td>
               </tr>
               <tr>
-                <td>BPJS Kes</td>
+                <td>BPJS Kes (Kry 1% / PT 4%)</td>
                 <td style="border-right:none;">Rp</td>
                 <td style="border-left:none; text-align:right;">${formatNominalPolos(k.bpjsKesKryBln)}</td>
                 <td style="border-right:none;">Rp</td>
                 <td style="border-left:none; text-align:right;">${formatNominalPolos(k.bpjsKesPtBln)}</td>
               </tr>
               <tr>
-                <td>JHT</td>
+                <td>JHT (Kry 2% / PT 3,7%)</td>
                 <td style="border-right:none;">Rp</td>
                 <td style="border-left:none; text-align:right;">${formatNominalPolos(k.jhtKryBln)}</td>
                 <td style="border-right:none;">Rp</td>
                 <td style="border-left:none; text-align:right;">${formatNominalPolos(k.jhtPtBln)}</td>
               </tr>
               <tr>
-                <td>JP</td>
+                <td>JP (Kry 1% / PT 2%)</td>
                 <td style="border-right:none;">Rp</td>
                 <td style="border-left:none; text-align:right;">${formatNominalPolos(k.jpKryBln)}</td>
                 <td style="border-right:none;">Rp</td>
@@ -1781,35 +1791,39 @@
                 <td style="border-left:none; text-align:right;">${formatNominalPolos(k.tunjanganBlnDipilih)}</td>
               </tr>
               <tr class="slip-highlight-row">
-                <td>PPh 21</td>
+                <td>PPh 21 (${k.ter} • ${formatPersen(k.tarifTer)})</td>
                 <td style="border-right:none;">Rp</td>
-                <td style="border-left:none; text-align:right;"></td>
-                <td style="border-right:none;"></td>
                 <td style="border-left:none; text-align:right;">${formatNominalPolos(k.pphBulanan)}</td>
+                <td style="border-right:none;"></td>
+                <td style="border-left:none; text-align:right;"></td>
               </tr>
               <tr>
                 <td><strong>TOTAL BRUTO</strong></td>
-                <td style="border-right:none; font-weight:700;">Rp</td>
-                <td style="border-left:none; text-align:right; font-weight:700;"></td>
                 <td style="border-right:none; font-weight:700;"></td>
+                <td style="border-left:none; text-align:right; font-weight:700;"></td>
+                <td style="border-right:none; font-weight:700;">Rp</td>
                 <td style="border-left:none; text-align:right; font-weight:700;">${formatNominalPolos(k.brutoBulanan)}</td>
               </tr>
               <tr class="slip-highlight-row">
-                <td>TOTAL POTONGAN KARYAWAN</td>
+                <td>TOTAL POTONGAN KARYAWAN (PPh 21 + BPJS Kry)</td>
                 <td style="border-right:none;">Rp</td>
-                <td style="border-left:none; text-align:right;"></td>
-                <td style="border-right:none;"></td>
                 <td style="border-left:none; text-align:right;">${formatNominalPolos(k.totalPotonganBulanan)}</td>
+                <td style="border-right:none;"></td>
+                <td style="border-left:none; text-align:right;"></td>
               </tr>
               <tr class="slip-total">
-                <td>TAKE HOME PAY</td>
+                <td>TAKE HOME PAY (Bruto − PPh 21 − BPJS Karyawan)</td>
                 <td style="border-right:none;">Rp</td>
-                <td style="border-left:none; text-align:right;"></td>
-                <td style="border-right:none;"></td>
                 <td style="border-left:none; text-align:right;">${formatNominalPolos(k.takeHomePayBulanan)}</td>
+                <td style="border-right:none;"></td>
+                <td style="border-left:none; text-align:right;"></td>
               </tr>
             </tbody>
           </table>
+
+          <div class="slip-info-box">
+            <strong>Potongan BPJS Karyawan Bulan ${namaBulan}:</strong> BPJS Kes (1%) = ${formatRupiah(k.bpjsKesKryBln)} • JHT (2%) = ${formatRupiah(k.jhtKryBln)} • JP (1%) = ${formatRupiah(k.jpKryBln)} • Total = <strong>${formatRupiah(k.totalBpjsKryBln)}</strong>.
+          </div>
 
           <div class="slip-footer">
             <div>
@@ -1850,7 +1864,7 @@
         <table class="slip-table">
           <thead>
             <tr>
-              <th style="text-align:left; width:60%;">URAIAN PERHITUNGAN SETAHUN (12 BULAN)</th>
+              <th style="text-align:left; width:64%;">URAIAN PERHITUNGAN SETAHUN (12 BULAN)</th>
               <th colspan="2">NOMINAL (Rp)</th>
             </tr>
           </thead>
@@ -1926,12 +1940,17 @@
               <td style="border-left:none; text-align:right; font-weight:700;">${formatNominalPolos(k.selisihPphSetahunMinusJanNov)}</td>
             </tr>
             <tr>
+              <td>Potongan BPJS Karyawan 1 Bulan (Kes 1% + JHT 2% + JP 1%)</td>
+              <td style="border-right:none;">Rp</td>
+              <td style="border-left:none; text-align:right;">${formatNominalPolos(k.totalBpjsKryBln)}</td>
+            </tr>
+            <tr>
               <td>Gaji Sebulan + THR + Tunjangan Bulan Desember</td>
               <td style="border-right:none;">Rp</td>
               <td style="border-left:none; text-align:right;">${formatNominalPolos(k.penerimaanDesember)}</td>
             </tr>
             <tr class="slip-total">
-              <td>TAKE HOME PAY (Gaji Sebulan + THR + Tunj. Des − [PPh 21 Setahun − PPh 21 Jan–Nov])</td>
+              <td>TAKE HOME PAY (Gaji + THR + Tunj. Des − Selisih PPh 21 − BPJS Kry 1 Bln)</td>
               <td style="border-right:none;">Rp</td>
               <td style="border-left:none; text-align:right;">${formatNominalPolos(k.thp12Bulan)}</td>
             </tr>
@@ -1939,6 +1958,7 @@
         </table>
 
         <div class="slip-info-box">
+          <strong>Rincian Potongan BPJS Karyawan (1 Bulan):</strong> BPJS Kes (1%) = ${formatRupiah(k.bpjsKesKryBln)} • JHT (2%) = ${formatRupiah(k.jhtKryBln)} • JP (1%) = ${formatRupiah(k.jpKryBln)} • Total = <strong>${formatRupiah(k.totalBpjsKryBln)}</strong>.<br/>
           <strong>Referensi Tarif PTKP Tahunan:</strong><br/>
           • <strong>Tidak Kawin (TK):</strong> TK/0 = Rp54.000.000 • TK/1 = Rp58.500.000 • TK/2 = Rp63.000.000 • TK/3 = Rp67.500.000<br/>
           • <strong>Kawin (K):</strong> K/0 = Rp58.500.000 • K/1 = Rp63.000.000 • K/2 = Rp67.500.000 • K/3 = Rp72.000.000<br/>
@@ -1997,6 +2017,8 @@
             bruto: blnCalc.brutoBulanan,
             tarifTer: blnCalc.tarifTer,
             pph21: blnCalc.pphBulanan,
+            totalBpjsKry: blnCalc.totalBpjsKryBln,
+            totalPotongan: blnCalc.totalPotonganBulanan,
             thp: blnCalc.takeHomePayBulanan,
             bpjsKry: {
               kes: blnCalc.bpjsKesKryBln,
@@ -2019,6 +2041,7 @@
             pphSetahun: thnCalc.pphSetahun,
             totalPphJanNov: thnCalc.totalPphJanNov,
             selisihPph: thnCalc.selisihPphSetahunMinusJanNov,
+            totalBpjsKry1Bln: thnCalc.totalBpjsKryBln,
             thp12Bulan: thnCalc.thp12Bulan
           }
         };
@@ -2116,90 +2139,94 @@
         alert(`Terhapus di penyimpanan lokal, namun gagal memperbarui JSONBin.\nDetail: ${err.message}`);
       }
     }
-     const SHEET_NAME = "Karyawan";
 
-function getSheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(SHEET_NAME);
-  if (!sheet) {
-    sheet = ss.insertSheet(SHEET_NAME);
-    sheet.appendRow(["ID", "NAMA", "JABATAN", "STATUS", "TER", "GAPOK", "THR", "BULAN_THR", "TUNJANGAN_JSON"]);
-  }
-  return sheet;
-}
-
-function doGet() {
-  const sheet = getSheet();
-  const rows = sheet.getDataRange().getValues();
-  if (rows.length <= 1) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: true, data: [] }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-
-  const data = rows.slice(1).map((r, index) => {
-    let tunjanganBulanan = {};
-    try {
-      tunjanganBulanan = r[8] ? JSON.parse(r[8]) : {};
-    } catch (err) {
-      tunjanganBulanan = {};
-    }
-    return {
-      id: Number(r[0]) || (index + 1),
-      nama: String(r[1] || ""),
-      jabatan: String(r[2] || "staff"),
-      status: String(r[3] || "TK/0"),
-      ter: String(r[4] || "TER A"),
-      bulan: 12,
-      gapok: Number(r[5]) || 0,
-      thr: Number(r[6]) || 0,
-      bulanThr: String(r[7] || "TIDAK ADA"),
-      tunjanganBulanan
-    };
-  });
-
-  return ContentService
-    .createTextOutput(JSON.stringify({ ok: true, data }))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  try {
-    const body = JSON.parse(e.postData.contents || "{}");
-    const items = Array.isArray(body.data) ? body.data : [];
-    const sheet = getSheet();
-
-    sheet.clearContents();
-    sheet.appendRow(["ID", "NAMA", "JABATAN", "STATUS", "TER", "GAPOK", "THR", "BULAN_THR", "TUNJANGAN_JSON"]);
-
-    items.forEach((k, idx) => {
-      sheet.appendRow([
-        k.id || (idx + 1),
-        k.nama || "",
-        k.jabatan || "staff",
-        k.status || "TK/0",
-        k.ter || "TER A",
-        Number(k.gapok) || 0,
-        Number(k.thr) || 0,
-        k.bulanThr || "TIDAK ADA",
-        JSON.stringify(k.tunjanganBulanan || {})
-      ]);
-    });
-
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: true, count: items.length }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: false, error: err.message }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}
     function renderSemua() {
       renderDaftarTable();
       renderTabelTunjanganBulanan(false);
       renderHitungTable();
       renderSlipDropdownAndPaper();
+    }
+  </script>
+
+  <script type="text/plain" id="googleAppsScriptCode">
+    const SHEET_NAME = "Karyawan";
+
+    function getSheet() {
+      const ss = SpreadsheetApp.getActiveSpreadsheet();
+      let sheet = ss.getSheetByName(SHEET_NAME);
+      if (!sheet) {
+        sheet = ss.insertSheet(SHEET_NAME);
+        sheet.appendRow(["ID", "NAMA", "JABATAN", "STATUS", "TER", "GAPOK", "THR", "BULAN_THR", "TUNJANGAN_JSON"]);
+      }
+      return sheet;
+    }
+
+    function doGet() {
+      const sheet = getSheet();
+      const rows = sheet.getDataRange().getValues();
+      if (rows.length <= 1) {
+        return ContentService
+          .createTextOutput(JSON.stringify({ ok: true, data: [] }))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+
+      const data = rows.slice(1).map((r, index) => {
+        let tunjanganBulanan = {};
+        try {
+          tunjanganBulanan = r[8] ? JSON.parse(r[8]) : {};
+        } catch (err) {
+          tunjanganBulanan = {};
+        }
+        return {
+          id: Number(r[0]) || (index + 1),
+          nama: String(r[1] || ""),
+          jabatan: String(r[2] || "staff"),
+          status: String(r[3] || "TK/0"),
+          ter: String(r[4] || "TER A"),
+          bulan: 12,
+          gapok: Number(r[5]) || 0,
+          thr: Number(r[6]) || 0,
+          bulanThr: String(r[7] || "TIDAK ADA"),
+          tunjanganBulanan
+        };
+      });
+
+      return ContentService
+        .createTextOutput(JSON.stringify({ ok: true, data }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    function doPost(e) {
+      try {
+        const body = JSON.parse(e.postData.contents || "{}");
+        const items = Array.isArray(body.data) ? body.data : [];
+        const sheet = getSheet();
+
+        sheet.clearContents();
+        sheet.appendRow(["ID", "NAMA", "JABATAN", "STATUS", "TER", "GAPOK", "THR", "BULAN_THR", "TUNJANGAN_JSON"]);
+
+        items.forEach((k, idx) => {
+          sheet.appendRow([
+            k.id || (idx + 1),
+            k.nama || "",
+            k.jabatan || "staff",
+            k.status || "TK/0",
+            k.ter || "TER A",
+            Number(k.gapok) || 0,
+            Number(k.thr) || 0,
+            k.bulanThr || "TIDAK ADA",
+            JSON.stringify(k.tunjanganBulanan || {})
+          ]);
+        });
+
+        return ContentService
+          .createTextOutput(JSON.stringify({ ok: true, count: items.length }))
+          .setMimeType(ContentService.MimeType.JSON);
+      } catch (err) {
+        return ContentService
+          .createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
     }
   </script>
 </body>
