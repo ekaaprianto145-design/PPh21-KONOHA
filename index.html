@@ -3,425 +3,307 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistem PPh 21 Konoha</title>
+  <title>Sistem Akuntansi — RAI 2019 (GLG) &amp; Slip Gaji PPh 21</title>
   <style>
     :root {
-      --bg-dark: #090706;
-      --bg-card: rgba(24, 28, 38, 0.9);
-      --bg-card-2: rgba(32, 38, 52, 0.92);
-      --naruto-orange: #ff6b00;
-      --naruto-orange-glow: rgba(255, 107, 0, 0.35);
-      --naruto-gold: #ffb703;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --border: #2d3548;
-      --success: #16a34a;
-      --danger: #ef4444;
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --primary: #17357a;
+      --primary-dark: #0f2454;
+      --primary-light: #eff6ff;
+      --accent: #2563eb;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d8dee9;
+      --success: #047857;
+      --danger: #b91c1c;
+      --warning: #b45309;
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: "Segoe UI", Arial, sans-serif;
     }
 
     body {
-      background: var(--bg-dark);
-      color: var(--text-main);
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
       min-height: 100vh;
     }
 
-    /* --- BACKGROUND ANIMASI CHAKRA --- */
-    .chakra-bg-wrap {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-      background: radial-gradient(circle at 22% 48%, #3b1200 0%, #140803 45%, #060507 100%);
-    }
-
-    #chakraBgCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .chakra-core-glow {
-      position: absolute;
-      top: 22%;
-      left: 14%;
-      width: 340px;
-      height: 340px;
-      border-radius: 50%;
-      background: radial-gradient(
-        circle,
-        rgba(255, 248, 210, 0.75) 0%,
-        rgba(255, 174, 19, 0.45) 28%,
-        rgba(255, 77, 0, 0.18) 58%,
-        rgba(255, 60, 0, 0) 75%
-      );
-      filter: blur(26px);
-      animation: chakraPulse 4.5s ease-in-out infinite alternate;
-    }
-
-    .chakra-vignette {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at center, transparent 48%, rgba(0, 0, 0, 0.72) 100%);
-    }
-
-    @keyframes chakraPulse {
-      0% {
-        transform: scale(0.92) translate(0px, 0px);
-        opacity: 0.82;
-      }
-      50% {
-        transform: scale(1.08) translate(14px, -10px);
-        opacity: 1;
-      }
-      100% {
-        transform: scale(0.98) translate(-8px, 8px);
-        opacity: 0.88;
-      }
-    }
-
-    .lock-screen,
-    #appShell {
-      position: relative;
-      z-index: 1;
-    }
-
-    .topbar {
-      background: rgba(24, 28, 38, 0.96);
-      border-bottom: 2px solid var(--naruto-orange);
-      padding: 12px 20px;
+    /* Sidebar Menu Utama */
+    .sidebar {
+      width: 248px;
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      padding: 18px 14px;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .konoha-badge {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--naruto-orange), var(--naruto-gold));
-      color: #111;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.05rem;
-      box-shadow: 0 0 15px var(--naruto-orange-glow);
+      flex-direction: column;
+      gap: 6px;
       flex-shrink: 0;
     }
 
-    .brand h1 {
-      font-size: 1.1rem;
-      color: var(--naruto-gold);
-      letter-spacing: 0.5px;
-    }
-
-    .brand small {
-      color: var(--text-muted);
-      font-size: 0.76rem;
-      display: block;
-    }
-
-    .nav-buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
-
-    button, a.btn-link {
-      cursor: pointer;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-weight: 600;
-      font-size: 0.84rem;
-      transition: all 0.2s ease;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--naruto-orange), #e05300);
-      color: #fff;
-      box-shadow: 0 4px 12px var(--naruto-orange-glow);
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-1px);
-      filter: brightness(1.08);
-    }
-
-    .btn-secondary {
-      background: var(--bg-card-2);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover, .btn-secondary.active {
-      border-color: var(--naruto-orange);
-      color: var(--naruto-gold);
-    }
-
-    .btn-success {
-      background: var(--success);
-      color: #fff;
-    }
-
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.15);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.4);
-    }
-
-    .container {
-      max-width: 1440px;
-      margin: 22px auto;
-      padding: 0 18px 44px;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
-    }
-
-    .lock-screen {
-      max-width: 440px;
-      margin: 80px auto;
-      text-align: center;
-      border: 2px solid var(--naruto-orange);
-      box-shadow: 0 0 35px var(--naruto-orange-glow);
-    }
-
-    .lock-screen h2 {
-      color: var(--naruto-gold);
+    .brand {
+      padding: 0 10px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
       margin-bottom: 8px;
     }
 
-    .lock-screen p {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      margin-bottom: 18px;
-    }
-
-    input, select {
-      background: #10141d;
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.88rem;
-      width: 100%;
-    }
-
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--naruto-orange);
-    }
-
-    .error-msg {
-      color: #f87171;
-      font-size: 0.85rem;
-      margin-top: 10px;
-      min-height: 20px;
-    }
-
-    .hero-naruto {
+    .brand-top {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
-      background: linear-gradient(120deg, rgba(255, 107, 0, 0.18), rgba(24, 28, 38, 0.95));
-      border: 1px solid var(--naruto-orange);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
     }
 
-    .menu-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 18px;
-      margin-top: 16px;
+    .brand-tag {
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
     }
 
-    .menu-tile {
-      background: var(--bg-card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
+    .brand small {
+      display: block;
+      font-size: 12px;
+      font-weight: 400;
+      color: #dbeafe;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .menu-btn {
+      background: transparent;
+      color: #e0e7ff;
+      border: none;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 8px;
       cursor: pointer;
-      transition: 0.2s;
+      font-size: 14px;
+      font-weight: 600;
+      transition: 0.15s ease;
     }
 
-    .menu-tile:hover {
-      border-color: var(--naruto-orange);
-      transform: translateY(-3px);
+    .menu-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
     }
 
-    .menu-tile h3 {
-      color: var(--naruto-gold);
-      margin-bottom: 6px;
+    .menu-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
     }
 
-    .menu-tile p {
-      color: var(--text-muted);
-      font-size: 0.88rem;
+    .menu-btn.quit {
+      margin-top: auto;
+      background: rgba(239, 68, 68, 0.2);
+      color: #fecaca;
     }
 
-    .drive-bar {
+    .menu-btn.quit:hover {
+      background: rgba(239, 68, 68, 0.35);
+      color: #fff;
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      padding: 22px 24px;
+      overflow-x: auto;
+    }
+
+    .topbar-meta {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin-bottom: 16px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      background: rgba(16, 20, 29, 0.85);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 16px;
-      font-size: 0.84rem;
-      color: var(--text-muted);
+      font-size: 13px;
+      color: var(--muted);
     }
 
-    .table-wrap {
-      overflow-x: auto;
-      border-radius: 10px;
+    .topbar-meta strong {
+      color: var(--primary);
+    }
+
+    .card {
+      background: var(--card);
       border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      color: var(--primary);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .subnav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sub-btn {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sub-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #374151;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.22);
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13.5px;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+    }
+
+    .btn-success { background: var(--success); }
+    .btn-danger { background: var(--danger); }
+    .btn-secondary { background: #4b5563; }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid #93c5fd;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.84rem;
-      white-space: nowrap;
+      margin-top: 12px;
+      font-size: 13.5px;
     }
 
-    th {
-      background: #252c3d;
-      color: var(--naruto-gold);
-      padding: 10px 10px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-    }
-
-    td {
+    th, td {
+      border: 1px solid var(--border);
       padding: 8px 10px;
-      border-bottom: 1px solid #242b3b;
+      text-align: left;
       vertical-align: middle;
     }
 
-    tr:hover td {
-      background: rgba(255, 107, 0, 0.05);
-    }
-
-    .num {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .inline-input {
-      min-width: 115px;
-      padding: 6px 8px;
-      font-size: 0.84rem;
-    }
-
-    .inline-select {
-      min-width: 98px;
-      padding: 6px 8px;
-      font-size: 0.84rem;
-    }
-
-    .tunjangan-box {
-      margin-top: 22px;
-      background: #141b24;
-      padding: 16px;
-      border-radius: 12px;
-      border: 1px solid #334155;
-    }
-
-    .tunjangan-grid {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-      background: #ffffff;
-      color: #0f172a;
-      min-width: 1080px;
-    }
-
-    .tunjangan-grid th {
-      background: #ffff00;
-      color: #000000;
+    th {
+      background: var(--primary-light);
+      color: var(--primary);
       font-weight: 700;
-      border: 1px solid #000;
-      padding: 6px 8px;
-      text-align: right;
     }
 
-    .tunjangan-grid th:first-child {
-      text-align: left;
-      color: #dc2626;
-    }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .center { text-align: center; }
 
-    .tunjangan-grid td {
-      border: 1px solid #000;
-      padding: 4px 6px;
-      background: #ffffff;
-      color: #0f172a;
-    }
-
-    .tunjangan-grid tr:hover td {
-      background: #fffbeb;
-    }
-
-    .tunjangan-cell-input {
-      width: 100%;
-      min-width: 78px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: #0f172a;
-      padding: 3px 4px;
-      border-radius: 4px;
-      font-size: 12px;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .tunjangan-cell-input.nama-col {
-      text-align: left;
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
       font-weight: 700;
-      min-width: 95px;
+      display: inline-block;
     }
 
-    .tunjangan-cell-input:focus {
-      outline: none;
-      border-color: #2563eb;
-      background: #eff6ff;
+    .badge-draft { background: #fef3c7; color: #92400e; }
+    .badge-posted { background: #d1fae5; color: #065f46; }
+
+    .status-box {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      margin-top: 12px;
+      font-size: 13.5px;
     }
 
+    .ok { background: #ecfdf5; color: var(--success); border: 1px solid #a7f3d0; }
+    .err { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
+    .info-box { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; }
+
+    .shortcut-hint {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Styling Kertas Slip Gaji */
     .slip-controls {
       display: flex;
       flex-wrap: wrap;
@@ -437,10 +319,10 @@
       color: #111827;
       border-radius: 6px;
       padding: 20px 24px;
-      max-width: 780px;
+      max-width: 820px;
       margin: 0 auto;
       border: 2px solid #1e293b;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
     }
 
     .slip-meta-box {
@@ -455,7 +337,7 @@
       border: none;
       padding: 4px 10px;
       color: #111827;
-      background: #ffffff !important;
+      background: #ffffff;
     }
 
     .slip-table {
@@ -464,32 +346,33 @@
       border: 1.5px solid #1e293b;
       margin-bottom: 12px;
       font-size: 0.9rem;
+      margin-top: 0;
     }
 
     .slip-table th, .slip-table td {
       color: #111827;
       border: 1px solid #cbd5e1;
-      padding: 5px 10px;
+      padding: 6px 10px;
     }
 
     .slip-table th {
-      background: #3b6fd8;
+      background: #17357a;
       color: #ffffff;
       text-align: center;
       font-weight: 700;
-      border: 1px solid #2b59b5;
+      border: 1px solid #0f2454;
     }
 
     .slip-highlight-row td {
-      background: #c7d9f8 !important;
-      color: #ea580c !important;
+      background: #eff6ff;
+      color: #b45309;
       font-weight: 700;
     }
 
-    .slip-total {
-      background: #e2e8f0 !important;
+    .slip-total td {
+      background: #dbeafe;
       font-weight: 700;
-      color: #0f172a !important;
+      color: #0f2454;
     }
 
     .slip-info-box {
@@ -511,295 +394,472 @@
       color: #111827;
     }
 
-    .hidden {
-      display: none !important;
-    }
-
-    @media (max-width: 640px) {
-      .container {
-        padding: 0 10px 32px;
-      }
-
-      .card {
-        padding: 14px;
-      }
-
-      .slip-paper {
-        padding: 12px;
-        max-width: 100%;
-        overflow-x: auto;
-      }
-
-      .slip-meta-box,
-      .slip-table {
-        font-size: 0.74rem;
-        table-layout: fixed;
-        width: 100%;
-      }
-
-      .slip-table th,
-      .slip-table td {
-        padding: 5px 6px;
-        white-space: normal;
-        word-break: break-word;
-        overflow-wrap: anywhere;
-      }
-
-      .slip-footer {
-        gap: 12px;
-        font-size: 0.78rem;
-      }
-    }
+    .hidden { display: none; }
 
     @media print {
-      body {
-        background: #fff !important;
-        color: #000 !important;
-      }
-      .chakra-bg-wrap, .topbar, .no-print {
+      .sidebar, .topbar-meta, .no-print {
         display: none !important;
       }
-      .container {
-        margin: 0;
+      body {
+        background: #fff;
+        display: block;
+      }
+      .main {
         padding: 0;
-        max-width: 100%;
       }
       .card {
         border: none;
         box-shadow: none;
         padding: 0;
-        background: transparent;
-      }
-      .slip-paper {
-        border: 1px solid #000;
-        box-shadow: none;
-        max-width: 100%;
       }
     }
   </style>
 </head>
 <body>
-  <!-- BACKGROUND ANIMASI CHAKRA -->
-  <div class="chakra-bg-wrap" aria-hidden="true">
-    <canvas id="chakraBgCanvas"></canvas>
-    <div class="chakra-core-glow"></div>
-    <div class="chakra-vignette"></div>
-  </div>
 
-  <!-- LAYAR SANDI MASUK -->
-  <div id="lockScreen" class="card lock-screen">
-    <div class="konoha-badge" style="margin: 0 auto 12px;">葉</div>
-    <h2>GERBANG SANDI KONOHA</h2>
-    <p>Masukkan sandi rahasia shinobi untuk membuka Sistem PPh 21 & Slip Gaji.</p>
-    <form id="formSandi">
-      <input type="password" id="sandiInput" placeholder="Masukkan sandi..." autocomplete="off" required />
-      <div style="margin-top: 14px;">
-        <button type="submit" id="btnBukaSandi" class="btn-primary" style="width: 100%;">🔓 Buka Segel Sandi</button>
+  <aside class="sidebar">
+    <div class="brand" id="sidebarBrand">
+      <div class="brand-top">
+        <span>MENU UTAMA</span>
+        <span class="brand-tag">RAI 2019</span>
       </div>
-    </form>
-    <div id="sandiError" class="error-msg"></div>
-  </div>
+      <small id="infoUsaha">USERNAME: IKA &lt;IKA&gt;<br>Usaha Jasa Maju • Nov 2026</small>
+    </div>
 
-  <!-- APLIKASI UTAMA -->
-  <div id="appShell" class="hidden">
-    <header class="topbar">
-      <div class="brand">
-        <div class="konoha-badge">葉</div>
-        <div>
-          <h1>SISTEM PPh 21 KONOHA</h1>
-          <small>Menu Utama • Daftar & Golongan TER • Perhitungan Bulanan & 12 Bulan • Slip Gaji</small>
-        </div>
+    <button class="menu-btn active" onclick="bukaMenu('jurnal', this)">1. Jurnal</button>
+    <button class="menu-btn" onclick="bukaMenu('tabrek', this)">2. Tabrek</button>
+    <button class="menu-btn" onclick="bukaMenu('posting', this)">3. Posting</button>
+    <button class="menu-btn" onclick="bukaMenu('report', this)">4. Report</button>
+    <button class="menu-btn" onclick="bukaMenu('slip-gaji', this)">5. Slip Gaji PPh 21</button>
+    <button class="menu-btn" onclick="bukaMenu('utility', this)">6. Utility</button>
+    <button class="menu-btn" onclick="bukaMenu('setup', this)">7. Setup</button>
+    <button class="menu-btn quit" onclick="quitApp()">8. Quit</button>
+  </aside>
+
+  <main class="main">
+    <div class="topbar-meta">
+      <div><strong>USERNAME:</strong> <span id="metaUser">IKA &lt;IKA&gt;</span> • <strong>JABATAN:</strong> <span id="metaJabatan">Operator</span></div>
+      <div><strong>MODUL:</strong> <span id="metaModul">GLG.EXE — JURNAL</span></div>
+    </div>
+
+    <!-- 1. JURNAL -->
+    <section id="sec-jurnal" class="card">
+      <h2>1. Jurnal</h2>
+      <div class="subtitle">Entry Jurnal Harian, Daftar Saldo, Ganti No. Bukti, Buku Jurnal, Buku Pembantu, dan Buku Kas/Bank.</div>
+
+      <div class="subnav" id="subnav-jurnal">
+        <button type="button" class="sub-btn active" onclick="bukaSubJurnal('entry', this)">Data Entry</button>
+        <button type="button" class="sub-btn" onclick="bukaSubJurnal('daftar', this)">Daftar Saldo</button>
+        <button type="button" class="sub-btn" onclick="bukaSubJurnal('bukti', this)">Ganti No. Bukti</button>
+        <button type="button" class="sub-btn" onclick="bukaSubJurnal('buku-jurnal', this)">Buku Jurnal</button>
+        <button type="button" class="sub-btn" onclick="bukaSubJurnal('buku-pembantu', this)">Buku Pembantu</button>
+        <button type="button" class="sub-btn" onclick="bukaSubJurnal('kas-bank', this)">Buku Kas/Bank</button>
       </div>
-      <nav class="nav-buttons">
-        <button type="button" class="btn-secondary active" id="nav-home" onclick="pindahHalaman('home')">🏠 Menu Utama</button>
-        <button type="button" class="btn-secondary" id="nav-daftar" onclick="pindahHalaman('daftar')">📝 Daftar & TER</button>
-        <button type="button" class="btn-secondary" id="nav-hitung" onclick="pindahHalaman('hitung')">📊 Perhitungan PPh 21</button>
-        <button type="button" class="btn-secondary" id="nav-slip" onclick="pindahHalaman('slip')">🧾 Slip Gaji</button>
-        <button type="button" class="btn-secondary" onclick="gantiSandi()">🔑 Ganti Sandi</button>
-        <button type="button" class="btn-danger" onclick="kunciKembali()">🔒 Kunci</button>
-      </nav>
-    </header>
 
-    <main class="container">
-      <!-- 1. MENU UTAMA -->
-      <section id="page-home">
-        <div class="card hero-naruto">
+      <!-- Sub: Data Entry -->
+      <div id="sub-jurnal-entry">
+        <form id="formJurnal" onsubmit="tambahJurnal(event)">
+          <div class="grid-3">
+            <div>
+              <label>No. Bukti</label>
+              <input type="text" id="jBukti" placeholder="Contoh: 001/BJJ/XI/2026" />
+            </div>
+            <div>
+              <label>Tanggal</label>
+              <input type="date" id="jTanggal" required />
+            </div>
+            <div>
+              <label>Keterangan</label>
+              <input type="text" id="jKet" placeholder="Contoh: Pembayaran beban listrik" required />
+            </div>
+            <div>
+              <label>Akun Debet</label>
+              <select id="jDebitAkun"></select>
+            </div>
+            <div>
+              <label>Nominal Debet</label>
+              <input type="number" id="jDebitNom" min="1" step="any" required />
+            </div>
+            <div>
+              <label>Akun Kredit</label>
+              <select id="jKreditAkun"></select>
+            </div>
+            <div>
+              <label>Nominal Kredit</label>
+              <input type="number" id="jKreditNom" min="1" step="any" required />
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn">Simpan Jurnal</button>
+            <button type="button" class="btn btn-outline" onclick="previewJurnal()">Preview</button>
+          </div>
+        </form>
+
+        <div id="boxPreviewJurnal"></div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>No. Bukti</th>
+              <th>Tanggal</th>
+              <th>Keterangan</th>
+              <th>Debet</th>
+              <th>Kredit</th>
+              <th class="num">Jumlah</th>
+              <th class="center">Status</th>
+            </tr>
+          </thead>
+          <tbody id="tabelJurnal"></tbody>
+        </table>
+      </div>
+
+      <!-- Sub: Daftar Saldo -->
+      <div id="sub-jurnal-daftar" class="hidden">
+        <div class="subtitle">Ringkasan saldo rekening berjalan saat ini.</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Kode Rekening</th>
+              <th>Nama Rekening</th>
+              <th>Group Rekening</th>
+              <th class="center">Saldo Normal</th>
+              <th class="num">Saldo</th>
+            </tr>
+          </thead>
+          <tbody id="tabelDaftarSaldo"></tbody>
+        </table>
+      </div>
+
+      <!-- Sub: Ganti No. Bukti -->
+      <div id="sub-jurnal-bukti" class="hidden">
+        <div class="subtitle">Mengganti Nomor Bukti transaksi jurnal.</div>
+        <div class="grid-3">
           <div>
-            <h2 style="color: var(--naruto-gold); font-size: 1.4rem;">🔥 Selamat Datang di Markas PPh 21 Konoha</h2>
-            <p style="color: var(--text-muted); margin-top: 6px;">
-              Kelola daftar karyawan, status PTKP (TK/K/K/I), golongan TER, THR, tunjangan & BPJS, serta cetak slip gaji bulanan maupun 12 bulan/tahunan.
-            </p>
+            <label>Pilih Jurnal (ITM)</label>
+            <select id="pilihItemBukti" onchange="isiFormBukti()"></select>
           </div>
-          <button type="button" class="btn-primary" onclick="pindahHalaman('daftar')">+ Kelola Daftar & Golongan TER</button>
-        </div>
-
-        <div class="menu-grid">
-          <div class="menu-tile" onclick="pindahHalaman('daftar')">
-            <h3>📝 1. Menu Daftar & Golongan TER</h3>
-            <p>Ubah nama, jabatan, status PTKP (TK/K/K/I), golongan TER, gaji pokok, THR, bulan THR, dan tabel tunjangan bulanan.</p>
+          <div>
+            <label>No. Bukti Baru</label>
+            <input type="text" id="inputBuktiBaru" placeholder="001/BJJ/X/2026" />
           </div>
-          <div class="menu-tile" onclick="pindahHalaman('hitung')">
-            <h3>📊 2. Tabel Perhitungan PPh 21 & Tahunan</h3>
-            <p>Pantau bruto bulanan, PPh 21 TER, pendapatan pokok + BPJS PT setahun, biaya jabatan, neto, PKP, dan PPh 21 setahun.</p>
-          </div>
-          <div class="menu-tile" onclick="pindahHalaman('slip')">
-            <h3>🧾 3. Slip Gaji Bulanan & 12 Bulan</h3>
-            <p>Tampilan slip gaji bulanan (Karyawan & Perusahaan) serta slip 12 bulan/tahunan lengkap dengan rincian tahunan & Take Home Pay.</p>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" class="btn" onclick="simpanGantiBukti()">Update No. Bukti</button>
           </div>
         </div>
-      </section>
+        <div id="hasilGantiBukti"></div>
+        <div class="shortcut-hint">Pintasan: Tekan <strong>F2</strong> untuk fokus ke No. Bukti.</div>
+      </div>
 
-      <!-- 2. MENU DAFTAR & GOLONGAN TER + TABEL TUNJANGAN BULANAN -->
-      <section id="page-daftar" class="hidden">
-        <div class="card">
-          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
-            <div>
-              <h2 style="color: var(--naruto-gold);">📝 Menu Daftar Pendaftar / Karyawan</h2>
-              <p style="color: var(--text-muted); font-size:0.88rem;">
-                Perubahan <strong>Nama</strong>, <strong>Jabatan</strong>, <strong>Status PTKP</strong>, <strong>Golongan TER</strong>, <strong>Gaji Pokok</strong>, <strong>THR</strong>, <strong>Bulan THR</strong>, atau <strong>Tabel Tunjangan Bulanan</strong> otomatis tersinkron ke Perhitungan & Slip Gaji.
-              </p>
-            </div>
-            <div style="display:flex; flex-wrap:wrap; gap:8px;">
-              <button type="button" class="btn-success" onclick="tambahKaryawan()">+ Tambah Nama</button>
-              <button type="button" class="btn-secondary" onclick="simpanKeGoogleSheet()">💾 Simpan ke Google Sheet</button>
-              <button type="button" class="btn-secondary" onclick="muatDariGoogleSheet()">🔄 Muat dari Sheet</button>
-              <a class="btn-link btn-secondary" href="https://docs.google.com/spreadsheets/d/1lD4vNXLvwC9V71M1-oUiTuacTbvi4jiPeBrSaiSj-T8/edit?usp=sharing" target="_blank" rel="noopener noreferrer">📊 Sheet PPh 21</a>
-              <a class="btn-link btn-secondary" href="https://drive.google.com/drive/folders/1tx4q3YOvhhvgeZQzk7__R_rqHxpeH0QP?usp=drive_link" target="_blank" rel="noopener noreferrer">📁 Folder PPh21 (Drive)</a>
-              <button type="button" class="btn-primary" onclick="pindahHalaman('hitung')">Lihat Hasil Perhitungan →</button>
-            </div>
+      <!-- Sub: Buku Jurnal -->
+      <div id="sub-jurnal-buku-jurnal" class="hidden">
+        <div class="subtitle">Filter Buku Jurnal berdasarkan rentang tanggal.</div>
+        <div class="grid-3">
+          <div>
+            <label>Tanggal Dari</label>
+            <input type="date" id="bjTglDari" onchange="renderBukuJurnal()" />
           </div>
-
-          <div class="drive-bar">
-            <span>📊 Sheet: <strong>PPh 21</strong> (<code>1lD4vNXLvwC9V71M1-oUiTuacTbvi4jiPeBrSaiSj-T8</code>)</span>
-            <a href="https://docs.google.com/spreadsheets/d/1lD4vNXLvwC9V71M1-oUiTuacTbvi4jiPeBrSaiSj-T8/edit?usp=sharing" target="_blank" rel="noopener noreferrer" style="color: var(--naruto-gold); font-weight: 600;">
-              Buka Google Sheet PPh 21 ↗
-            </a>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>No</th>
-                  <th>Nama (Bisa Diubah)</th>
-                  <th>Jabatan</th>
-                  <th>Status PTKP</th>
-                  <th>Golongan TER</th>
-                  <th>Bln</th>
-                  <th>Gaji Pokok (Rp)</th>
-                  <th class="num">Total Tunjangan (Rp)</th>
-                  <th>THR (Rp)</th>
-                  <th>Bulan THR</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="daftarBody"></tbody>
-            </table>
-          </div>
-
-          <!-- TABEL TUNJANGAN BULANAN PER KARYAWAN DI DALAM MENU DAFTAR -->
-          <div id="tabel-tunjangan-bulanan-wrap" class="tunjangan-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
-              <div>
-                <h4 style="margin:0; color:#facc15; font-size:0.95rem;">📊 Tabel Tunjangan Bulanan Karyawan (Januari – Desember)</h4>
-                <small style="color:#cbd5e1;">
-                  Slip Gaji Bulanan mengambil tunjangan per bulan sesuai nama & periode; Slip Gaji 12 Bulan mengambil jumlah total tunjangan 12 bulan sesuai nama.
-                </small>
-              </div>
-              <button type="button" class="btn-success" style="padding:6px 11px; font-size:0.8rem;" onclick="tambahKaryawan()">
-                + Tambah Karyawan
-              </button>
-            </div>
-
-            <div class="table-wrap">
-              <table id="gridTunjanganBulanan" class="tunjangan-grid">
-                <thead>
-                  <tr>
-                    <th>NAMA</th>
-                    <th>JANUARI</th>
-                    <th>FEBUARI</th>
-                    <th>MARET</th>
-                    <th>APRIL</th>
-                    <th>MEI</th>
-                    <th>JUNI</th>
-                    <th>JULI</th>
-                    <th>AGUSTUS</th>
-                    <th>SEPTEMBER</th>
-                    <th>OKTOBER</th>
-                    <th>NOVEMBER</th>
-                    <th>DESEMBER</th>
-                    <th>TOTAL SETAHUN</th>
-                  </tr>
-                </thead>
-                <tbody id="bodyTunjanganBulanan"></tbody>
-              </table>
-            </div>
+          <div>
+            <label>s/d Tanggal</label>
+            <input type="date" id="bjTglSampai" onchange="renderBukuJurnal()" />
           </div>
         </div>
-      </section>
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>No. Bukti</th>
+              <th>Tanggal</th>
+              <th>Keterangan</th>
+              <th>Debet</th>
+              <th>Kredit</th>
+              <th class="num">Jumlah</th>
+              <th class="center">Status</th>
+            </tr>
+          </thead>
+          <tbody id="tabelBukuJurnal"></tbody>
+        </table>
+        <div class="shortcut-hint">Pintasan: <strong>F2: TABREK</strong> • <strong>F3: JURNAL</strong></div>
+      </div>
 
-      <!-- 3. HALAMAN PERHITUNGAN PPh 21 & TAHUNAN -->
-      <section id="page-hitung" class="hidden">
-        <div class="card">
-          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
-            <div>
-              <h2 style="color: var(--naruto-gold);">📊 Tabel Perhitungan PPh 21 Bulanan & 12 Bulan (Setahun)</h2>
-              <p style="color: var(--text-muted); font-size:0.88rem;">
-                Pendapatan pokok + BPJS PT (Kes 4%, JHT 3,7%, JP 2%) disetahunkan sebagai dasar Biaya Jabatan (5%, maks. Rp6.000.000), Penghasilan Neto, PTKP, PKP, dan PPh 21 Setahun.
-              </p>
-            </div>
-            <div style="display:flex; gap:8px;">
-              <button type="button" class="btn-secondary" onclick="pindahHalaman('daftar')">← Edit Daftar / Tunjangan</button>
-              <button type="button" class="btn-primary" onclick="pindahHalaman('slip')">Buka Slip Gaji →</button>
-            </div>
+      <!-- Sub: Buku Pembantu -->
+      <div id="sub-jurnal-buku-pembantu" class="hidden">
+        <div class="subtitle">Mutasi transaksi per rentang tanggal dan kode perkiraan/rekening.</div>
+        <div class="grid-3">
+          <div>
+            <label>Tanggal Dari</label>
+            <input type="date" id="bpTglDari" onchange="renderBukuPembantu()" />
           </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>No</th>
-                  <th>Nama</th>
-                  <th>Jabatan</th>
-                  <th>Status</th>
-                  <th class="num">PTKP</th>
-                  <th>Gol. TER</th>
-                  <th>Bln</th>
-                  <th class="num">Gaji Pokok</th>
-                  <th class="num">Tunjangan (Bln)</th>
-                  <th class="num">THR (Bln)</th>
-                  <th class="num">Bruto Bulanan</th>
-                  <th class="num">Tarif TER</th>
-                  <th class="num">PPh 21 (Bln)</th>
-                  <th class="num">THP Bulanan</th>
-                  <th class="num">Pend. Pokok+BPJS PT (Thn)</th>
-                  <th class="num">Biaya Jabatan</th>
-                  <th class="num">Neto Setahun</th>
-                  <th class="num">PKP</th>
-                  <th class="num">PPh 21 Setahun</th>
-                  <th class="num">PPh 21 (Jan–Nov)</th>
-                  <th class="num">THP (12 Bln)</th>
-                  <th>Slip</th>
-                </tr>
-              </thead>
-              <tbody id="hitungBody"></tbody>
-            </table>
+          <div>
+            <label>s/d Tanggal</label>
+            <input type="date" id="bpTglSampai" onchange="renderBukuPembantu()" />
+          </div>
+          <div>
+            <label>Perkiraan / Rekening</label>
+            <select id="bpRekening" onchange="renderBukuPembantu()"></select>
           </div>
         </div>
-      </section>
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>No. Bukti</th>
+              <th>Keterangan</th>
+              <th class="num">Debet</th>
+              <th class="num">Kredit</th>
+            </tr>
+          </thead>
+          <tbody id="tabelBukuPembantu"></tbody>
+        </table>
+        <div class="shortcut-hint">Pintasan: <strong>F2: TABREK</strong></div>
+      </div>
 
-      <!-- 4. HALAMAN SLIP GAJI -->
-      <section id="page-slip" class="hidden">
-        <div class="card">
-          <div class="slip-controls no-print">
-            <button type="button" class="btn-danger" onclick="hapusSlipDariPortal()">🗑️ Hapus Slip di Portal</button>
-            <button type="button" class="btn-success" onclick="kirimSlipKePortal()">📤 Kirim ke Portal Slip Gaji</button>
-            <label for="pilihKaryawanSlip" style="font-weight:600;">Pilih Karyawan:</label>
-            <select id="pilihKaryawanSlip" style="max-width: 260px;" onchange="renderSlipGaji()"></select>
+      <!-- Sub: Buku Kas/Bank -->
+      <div id="sub-jurnal-kas-bank" class="hidden">
+        <div class="subtitle">Mutasi khusus rekening Kas / Bank berdasarkan tanggal dan nomor rekening.</div>
+        <div class="grid-3">
+          <div>
+            <label>Tanggal Dari</label>
+            <input type="date" id="kbTglDari" onchange="renderBukuKasBank()" />
+          </div>
+          <div>
+            <label>s/d Tanggal</label>
+            <input type="date" id="kbTglSampai" onchange="renderBukuKasBank()" />
+          </div>
+          <div>
+            <label>Rekening Kas/Bank</label>
+            <select id="kbRekening" onchange="renderBukuKasBank()"></select>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>No. Bukti</th>
+              <th>Keterangan</th>
+              <th class="num">Masuk (Debet)</th>
+              <th class="num">Keluar (Kredit)</th>
+            </tr>
+          </thead>
+          <tbody id="tabelBukuKasBank"></tbody>
+        </table>
+        <div class="shortcut-hint">Pintasan: <strong>F2: TABREK</strong></div>
+      </div>
+    </section>
 
-            <label for="pilihBulanSlip" style="font-weight:600;">Periode Bulan:</label>
-            <select id="pilihBulanSlip" style="max-width: 160px;" onchange="renderSlipGaji()">
-              <option value="JANUARI" selected>JANUARI</option>
+    <!-- 2. TABREK -->
+    <section id="sec-tabrek" class="card hidden">
+      <h2>2. Tabrek (Tabel Rekening)</h2>
+      <div class="subtitle">Update Tabel Rekening, Reindex, Print, Saldo Awal, dan Import rekening.</div>
+
+      <div class="subnav" id="subnav-tabrek">
+        <button type="button" class="sub-btn active" onclick="bukaSubTabrek('update', this)">Update</button>
+        <button type="button" class="sub-btn" onclick="bukaSubTabrek('sal-awal', this)">Sal. Awal</button>
+        <button type="button" class="sub-btn" onclick="bukaSubTabrek('import', this)">Import</button>
+      </div>
+
+      <div id="sub-tabrek-update">
+        <div class="grid-3" style="margin-bottom: 12px;">
+          <div>
+            <label>Kode Rekening</label>
+            <input type="text" id="tKode" placeholder="Misal: 112.08 atau 505" />
+          </div>
+          <div>
+            <label>Nama Rekening</label>
+            <input type="text" id="tNama" placeholder="Misal: Kas Besar / Beban Telepon" />
+          </div>
+          <div>
+            <label>Group Rekening</label>
+            <input type="text" id="tKelompok" placeholder="Aset Lancar / Kewajiban / Ekuitas / Pendapatan / Beban" />
+          </div>
+          <div>
+            <label>Saldo Normal</label>
+            <select id="tSN">
+              <option value="Debit">Debit</option>
+              <option value="Kredit">Kredit</option>
+            </select>
+          </div>
+          <div>
+            <label>Saldo</label>
+            <input type="number" id="tSaldo" value="0" step="any" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn" onclick="simpanAkun()">Tambah / Update Rekening</button>
+          <button type="button" class="btn btn-secondary" onclick="reindexTabrek()">Reindex</button>
+          <button type="button" class="btn btn-outline" onclick="window.print()">Print</button>
+        </div>
+
+        <div id="hasilTabrek"></div>
+        <div class="shortcut-hint">Pintasan: <strong>F2: TABREK</strong> • <strong>F3: GRPREK</strong></div>
+      </div>
+
+      <div id="sub-tabrek-sal-awal" class="hidden">
+        <div class="subtitle">Atur saldo awal masing-masing rekening.</div>
+        <div class="grid-3">
+          <div>
+            <label>Pilih Rekening</label>
+            <select id="saKode" onchange="isiSaldoAwalInput()"></select>
+          </div>
+          <div>
+            <label>Saldo Awal</label>
+            <input type="number" id="saNilai" step="any" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" class="btn btn-success" onclick="simpanSaldoAwal()">Simpan Saldo Awal</button>
+          </div>
+        </div>
+        <div id="hasilSaldoAwal"></div>
+      </div>
+
+      <div id="sub-tabrek-import" class="hidden">
+        <div class="subtitle">Import data rekening dalam format JSON (array objek kode, nama, kelompok, sn, saldo).</div>
+        <input type="file" id="fileImportCoa" accept=".json,application/json" onchange="importCoaJSON(event)" />
+        <div id="hasilImportCoa"></div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Kode Rekening</th>
+            <th>Nama Rekening</th>
+            <th>Group Rekening</th>
+            <th class="center">Saldo Normal</th>
+            <th class="num">Saldo</th>
+          </tr>
+        </thead>
+        <tbody id="tabelTabrek"></tbody>
+      </table>
+    </section>
+
+    <!-- 3. POSTING -->
+    <section id="sec-posting" class="card hidden">
+      <h2>3. Posting</h2>
+      <div class="subtitle">Posting General Ledger (GL), Arus Kas, dan Hitung Semua.</div>
+      <p id="infoPosting">Memeriksa jurnal...</p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-success" onclick="prosesPostingGL()">Posting GL</button>
+        <button type="button" class="btn" onclick="cekArusKas()">Arus Kas</button>
+        <button type="button" class="btn btn-secondary" onclick="hitungSemua()">Hit. Semua</button>
+      </div>
+      <div id="hasilPosting"></div>
+    </section>
+
+    <!-- 4. REPORT -->
+    <section id="sec-report" class="card hidden">
+      <h2>4. Report — Neraca Saldo</h2>
+      <div class="subtitle" id="judulReport">Laporan Neraca Saldo</div>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-outline" onclick="window.print()">Cetak Laporan</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Kode Rekening</th>
+            <th>Nama Rekening</th>
+            <th class="num">Debet</th>
+            <th class="num">Kredit</th>
+          </tr>
+        </thead>
+        <tbody id="tabelReport"></tbody>
+      </table>
+      <div id="statusBalance" class="status-box"></div>
+    </section>
+
+    <!-- 5. SLIP GAJI PPh 21 & BPJS -->
+    <section id="sec-slip-gaji" class="card hidden">
+      <h2>5. Slip Gaji Bulanan &amp; 12 Bulan (PPh 21 &amp; BPJS)</h2>
+      <div class="subtitle">
+        Perhitungan otomatis Gaji Pokok, Tunjangan, THR, BPJS Karyawan (Kes 1%, JHT 2%, JP 1%), BPJS Perusahaan (Kes 4%, JHT 3,7%, JP 2%), PPh 21 TER &amp; Tahunan, serta Take Home Pay.
+      </div>
+
+      <div class="slip-controls no-print">
+        <div style="min-width: 220px;">
+          <label>Pilih Karyawan</label>
+          <select id="pilihKaryawanSlip" onchange="renderSlipGaji()"></select>
+        </div>
+        <div style="min-width: 150px;">
+          <label>Periode Bulan</label>
+          <select id="pilihBulanSlip" onchange="renderSlipGaji()">
+            <option value="JANUARI">JANUARI</option>
+            <option value="FEBRUARI">FEBRUARI</option>
+            <option value="MARET">MARET</option>
+            <option value="APRIL">APRIL</option>
+            <option value="MEI">MEI</option>
+            <option value="JUNI">JUNI</option>
+            <option value="JULI">JULI</option>
+            <option value="AGUSTUS">AGUSTUS</option>
+            <option value="SEPTEMBER">SEPTEMBER</option>
+            <option value="OKTOBER">OKTOBER</option>
+            <option value="NOVEMBER" selected>NOVEMBER</option>
+            <option value="DESEMBER">DESEMBER</option>
+          </select>
+        </div>
+        <div style="align-self: flex-end; display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn" id="btnSlipBulanan" onclick="setModeSlip('bulanan')">Slip Gaji Bulanan</button>
+          <button type="button" class="btn btn-outline" id="btnSlip12Bulan" onclick="setModeSlip('12bulan')">Slip Gaji 12 Bulan</button>
+          <button type="button" class="btn btn-secondary" onclick="window.print()">Cetak Slip</button>
+        </div>
+      </div>
+
+      <div class="card no-print" style="background:#f8fafc; margin-bottom:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <strong style="color:var(--primary);">Edit Cepat Data Gaji Karyawan</strong>
+          <button type="button" class="btn btn-success" style="padding:6px 12px; font-size:12.5px;" onclick="tambahKaryawanSlip()">+ Tambah Karyawan</button>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label>Nama Karyawan</label>
+            <input type="text" id="editSlipNama" oninput="updateKaryawanSlipAktif()" />
+          </div>
+          <div>
+            <label>Jabatan</label>
+            <input type="text" id="editSlipJabatan" oninput="updateKaryawanSlipAktif()" />
+          </div>
+          <div>
+            <label>Status PTKP</label>
+            <select id="editSlipStatus" onchange="updateKaryawanSlipAktif(true)">
+              <option value="TK/0">TK/0</option>
+              <option value="TK/1">TK/1</option>
+              <option value="TK/2">TK/2</option>
+              <option value="TK/3">TK/3</option>
+              <option value="K/0">K/0</option>
+              <option value="K/1">K/1</option>
+              <option value="K/2">K/2</option>
+              <option value="K/3">K/3</option>
+              <option value="K/I/0">K/I/0</option>
+              <option value="K/I/1">K/I/1</option>
+              <option value="K/I/2">K/I/2</option>
+              <option value="K/I/3">K/I/3</option>
+            </select>
+          </div>
+          <div>
+            <label>Golongan TER</label>
+            <select id="editSlipTer" onchange="updateKaryawanSlipAktif()">
+              <option value="TER A">TER A</option>
+              <option value="TER B">TER B</option>
+              <option value="TER C">TER C</option>
+            </select>
+          </div>
+          <div>
+            <label>Gaji Pokok / Bulan</label>
+            <input type="number" id="editSlipGapok" min="0" step="1000" oninput="updateKaryawanSlipAktif()" />
+          </div>
+          <div>
+            <label>Tunjangan Bulan Terpilih</label>
+            <input type="number" id="editSlipTunjangan" min="0" step="1000" oninput="updateKaryawanSlipAktif()" />
+          </div>
+          <div>
+            <label>Nominal THR</label>
+            <input type="number" id="editSlipThr" min="0" step="1000" oninput="updateKaryawanSlipAktif()" />
+          </div>
+          <div>
+            <label>Bulan Pencairan THR</label>
+            <select id="editSlipBulanThr" onchange="updateKaryawanSlipAktif()">
+              <option value="TIDAK ADA">TIDAK ADA</option>
+              <option value="JANUARI">JANUARI</option>
               <option value="FEBRUARI">FEBRUARI</option>
               <option value="MARET">MARET</option>
               <option value="APRIL">APRIL</option>
@@ -812,186 +872,75 @@
               <option value="NOVEMBER">NOVEMBER</option>
               <option value="DESEMBER">DESEMBER</option>
             </select>
-
-            <button type="button" class="btn-primary" id="btnModeBulanan" onclick="setModeSlip('bulanan')">📅 Slip Gaji Bulanan</button>
-            <button type="button" class="btn-secondary" id="btnMode12Bulan" onclick="setModeSlip('12bulan')">📆 Slip Gaji 12 Bulan</button>
-            <button type="button" class="btn-primary" onclick="window.print()">🖨️ Cetak / Print Slip Gaji</button>
-            <button type="button" class="btn-secondary" onclick="pindahHalaman('hitung')">← Kembali ke Perhitungan</button>
           </div>
-
-          <div id="slipPaper" class="slip-paper"></div>
         </div>
-      </section>
-    </main>
-  </div>
+      </div>
+
+      <div id="slipPaper" class="slip-paper"></div>
+    </section>
+
+    <!-- 6. UTILITY -->
+    <section id="sec-utility" class="card hidden">
+      <h2>6. Utility</h2>
+      <div class="subtitle">Pengecekan keseimbangan saldo, backup/restore JSON, dan reset data.</div>
+      <div class="btn-row">
+        <button type="button" class="btn" onclick="cekBalanceUtility()">Cek Selisih Debet &amp; Kredit</button>
+        <button type="button" class="btn btn-secondary" onclick="exportJSON()">Export Backup (.json)</button>
+        <button type="button" class="btn btn-danger" onclick="resetSemuaData()">Reset ke Data Awal</button>
+      </div>
+      <div id="hasilUtility"></div>
+    </section>
+
+    <!-- 7. SETUP -->
+    <section id="sec-setup" class="card hidden">
+      <h2>7. Setup</h2>
+      <div class="subtitle">Pengaturan identitas usaha, periode, username/jabatan, dan simbol mata uang.</div>
+      <div class="grid-3">
+        <div>
+          <label>Nama Usaha</label>
+          <input type="text" id="sNamaUsaha" />
+        </div>
+        <div>
+          <label>Periode</label>
+          <input type="text" id="sPeriode" />
+        </div>
+        <div>
+          <label>Simbol Mata Uang</label>
+          <input type="text" id="sMataUang" />
+        </div>
+        <div>
+          <label>Username</label>
+          <input type="text" id="sUsername" />
+        </div>
+        <div>
+          <label>Jabatan</label>
+          <input type="text" id="sJabatan" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn" onclick="simpanSetup()">Simpan Pengaturan</button>
+      </div>
+      <div id="hasilSetup"></div>
+    </section>
+
+    <!-- 8. QUIT -->
+    <section id="sec-quit" class="card hidden">
+      <h2>8. Quit — Keluar dari Sistem</h2>
+      <div class="subtitle">Konfirmasi keluar dari sesi aplikasi (Exit / Batal). Data tersimpan otomatis di browser.</div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-danger" onclick="konfirmasiExit()">Exit</button>
+        <button type="button" class="btn" onclick="bukaMenu('jurnal', document.querySelector('.menu-btn'))">Batal (Kembali ke Menu Utama)</button>
+      </div>
+      <div id="hasilQuit"></div>
+    </section>
+  </main>
 
   <script>
-    (function initChakraBackground() {
-      const canvas = document.getElementById("chakraBgCanvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-
-      let width = 0;
-      let height = 0;
-      let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      function resize() {
-        width = window.innerWidth;
-        height = window.innerHeight;
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.floor(width * dpr);
-        canvas.height = Math.floor(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-
-      resize();
-      window.addEventListener("resize", resize);
-
-      const sparks = Array.from({ length: 48 }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: 0.4 + Math.random() * 1.4,
-        vy: -(0.5 + Math.random() * 1.6),
-        size: 1.2 + Math.random() * 2.6,
-        alpha: 0.25 + Math.random() * 0.75,
-        hue: 22 + Math.random() * 24
-      }));
-
-      const ribbons = [
-        { ampY: 95, freq: 0.0055, speed: 0.018, phase: 0.2, width: 3.2, color: "rgba(255, 196, 45, 0.72)" },
-        { ampY: 135, freq: 0.0042, speed: -0.013, phase: 1.5, width: 2.2, color: "rgba(255, 102, 0, 0.65)" },
-        { ampY: 70, freq: 0.007, speed: 0.024, phase: 2.8, width: 1.8, color: "rgba(255, 235, 130, 0.55)" },
-        { ampY: 160, freq: 0.0035, speed: 0.011, phase: 4.1, width: 2.5, color: "rgba(239, 68, 24, 0.52)" }
-      ];
-
-      let tick = 0;
-
-      function drawSpiral(cx, cy, baseRadius, rotation, color, lineWidth) {
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(rotation);
-        ctx.strokeStyle = color;
-        ctx.lineWidth = lineWidth;
-        ctx.shadowColor = "rgba(255, 120, 0, 0.85)";
-        ctx.shadowBlur = 14;
-
-        ctx.beginPath();
-        const turns = 2.6;
-        const steps = 110;
-        for (let i = 0; i <= steps; i++) {
-          const t = i / steps;
-          const angle = t * Math.PI * 2 * turns;
-          const r = baseRadius * (1 - t * 0.78);
-          const x = Math.cos(angle) * r;
-          const y = Math.sin(angle) * r;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      function animate() {
-        tick += 1;
-        ctx.clearRect(0, 0, width, height);
-
-        const coreX = width * 0.26;
-        const coreY = height * 0.48;
-        const radGrad = ctx.createRadialGradient(coreX, coreY, 10, coreX, coreY, Math.max(width, height) * 0.45);
-        radGrad.addColorStop(0, "rgba(255, 224, 102, 0.28)");
-        radGrad.addColorStop(0.35, "rgba(255, 106, 0, 0.15)");
-        radGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = radGrad;
-        ctx.fillRect(0, 0, width, height);
-
-        ribbons.forEach((rb) => {
-          ctx.save();
-          ctx.beginPath();
-          ctx.strokeStyle = rb.color;
-          ctx.lineWidth = rb.width;
-          ctx.shadowColor = "rgba(255, 130, 0, 0.8)";
-          ctx.shadowBlur = 12;
-
-          const stepX = 18;
-          for (let x = -40; x <= width + 40; x += stepX) {
-            const wave1 = Math.sin(x * rb.freq + tick * rb.speed + rb.phase) * rb.ampY;
-            const wave2 = Math.cos(x * (rb.freq * 1.7) - tick * (rb.speed * 0.7)) * (rb.ampY * 0.35);
-            const y = height * 0.5 + wave1 + wave2;
-            if (x === -40) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.stroke();
-          ctx.restore();
-        });
-
-        const spiralX = width * 0.64;
-        const spiralY = height * 0.52;
-        const spiralBase = Math.min(width, height) * 0.22;
-        drawSpiral(spiralX, spiralY, spiralBase, tick * 0.012, "rgba(255, 185, 30, 0.65)", 2.4);
-        drawSpiral(spiralX, spiralY, spiralBase * 0.75, -tick * 0.018, "rgba(255, 90, 0, 0.5)", 1.6);
-
-        sparks.forEach((p) => {
-          p.x += p.vx + Math.sin((tick + p.y) * 0.02) * 0.35;
-          p.y += p.vy;
-
-          if (p.y < -15 || p.x > width + 20) {
-            p.x = Math.random() * (width * 0.75);
-            p.y = height + 15;
-          }
-
-          ctx.save();
-          ctx.beginPath();
-          ctx.fillStyle = `hsla(${p.hue}, 100%, 62%, ${p.alpha})`;
-          ctx.shadowColor = `hsla(${p.hue}, 100%, 55%, 0.9)`;
-          ctx.shadowBlur = 8;
-          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        });
-
-        requestAnimationFrame(animate);
-      }
-
-      animate();
-    })();
-
-    const SANDI_DEFAULT = "konoha2026";
-    const BULAN_KEYS = [
-      "januari", "februari", "maret", "april", "mei", "juni",
-      "juli", "agustus", "september", "oktober", "november", "desember"
-    ];
-
+    const STORAGE_KEY = "akuntansi_rai_v2";
     const BULAN_OPTIONS = [
       "JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI",
       "JULI", "AGUSTUS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"
     ];
-
-    const BULAN_LABEL_TO_KEY = {
-      "JANUARI": "januari",
-      "FEBRUARI": "februari",
-      "MARET": "maret",
-      "APRIL": "april",
-      "MEI": "mei",
-      "JUNI": "juni",
-      "JULI": "juli",
-      "AGUSTUS": "agustus",
-      "SEPTEMBER": "september",
-      "OKTOBER": "oktober",
-      "NOVEMBER": "november",
-      "DESEMBER": "desember"
-    };
-
-    function ambilSandiAktif() {
-      return localStorage.getItem("konoha_pph21_sandi") || SANDI_DEFAULT;
-    }
-
-    function gantiSandi() {
-      const sandiBaru = prompt("Masukkan sandi baru:");
-      if (sandiBaru && sandiBaru.trim().length > 0) {
-        localStorage.setItem("konoha_pph21_sandi", sandiBaru.trim());
-        alert("Sandi berhasil diperbarui!");
-      }
-    }
 
     const PTKP_MAP = {
       "TK/0": 54000000,
@@ -1157,6 +1106,134 @@
       ]
     };
 
+    const dataDefault = {
+      setup: {
+        namaUsaha: "Usaha Jasa Maju",
+        periode: "November 2026",
+        mataUang: "Rp",
+        username: "IKA <IKA>",
+        jabatan: "Operator"
+      },
+      coa: [
+        { kode: "101", nama: "Kas", kelompok: "Aset Lancar", sn: "Debit", saldo: 32200000 },
+        { kode: "102", nama: "Piutang Usaha", kelompok: "Aset Lancar", sn: "Debit", saldo: 5000000 },
+        { kode: "103", nama: "Perlengkapan Kantor", kelompok: "Aset Lancar", sn: "Debit", saldo: 2500000 },
+        { kode: "104", nama: "Peralatan Komputer", kelompok: "Aset Tetap", sn: "Debit", saldo: 12000000 },
+        { kode: "105", nama: "Sewa Dibayar di Muka", kelompok: "Aset Lancar", sn: "Debit", saldo: 6000000 },
+        { kode: "106", nama: "Asuransi Dibayar di Muka", kelompok: "Aset Lancar", sn: "Debit", saldo: 2400000 },
+        { kode: "107", nama: "Peralatan Kantor", kelompok: "Aset Tetap", sn: "Debit", saldo: 9000000 },
+        { kode: "202", nama: "Utang Usaha", kelompok: "Kewajiban", sn: "Kredit", saldo: 10800000 },
+        { kode: "301", nama: "Pendapatan Diterima di Muka", kelompok: "Kewajiban / Ekuitas", sn: "Kredit", saldo: 1800000 },
+        { kode: "302", nama: "Modal Pemilik", kelompok: "Ekuitas", sn: "Kredit", saldo: 44000000 },
+        { kode: "401", nama: "Pendapatan Jasa", kelompok: "Pendapatan", sn: "Kredit", saldo: 20200000 },
+        { kode: "501", nama: "Prive", kelompok: "Ekuitas / Prive", sn: "Debit", saldo: 1500000 },
+        { kode: "502", nama: "Beban Gaji", kelompok: "Beban", sn: "Debit", saldo: 5000000 },
+        { kode: "503", nama: "Beban Iklan dan Promosi", kelompok: "Beban", sn: "Debit", saldo: 1200000 },
+        { kode: "504", nama: "Beban Listrik", kelompok: "Beban", sn: "Debit", saldo: 700000 }
+      ],
+      jurnal: [],
+      karyawan: [
+        {
+          id: 1,
+          nama: "BUDI",
+          jabatan: "helper office",
+          status: "TK/2",
+          ter: "TER B",
+          gapok: 6200001,
+          tunjangan: 500001,
+          thr: 6200001,
+          bulanThr: "JANUARI"
+        },
+        {
+          id: 2,
+          nama: "YOS",
+          jabatan: "staff",
+          status: "TK/0",
+          ter: "TER A",
+          gapok: 50000000,
+          tunjangan: 0,
+          thr: 0,
+          bulanThr: "TIDAK ADA"
+        },
+        {
+          id: 3,
+          nama: "EDNI",
+          jabatan: "staff",
+          status: "K/2",
+          ter: "TER B",
+          gapok: 20000000,
+          tunjangan: 0,
+          thr: 0,
+          bulanThr: "TIDAK ADA"
+        }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(dataDefault);
+    if (!Array.isArray(state.karyawan) || state.karyawan.length === 0) {
+      state.karyawan = structuredClone(dataDefault.karyawan);
+    }
+
+    let selectedSlipId = state.karyawan[0].id;
+    let modeSlip = "bulanan";
+
+    function simpanState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderSemua();
+    }
+
+    function fmt(angka) {
+      const n = Math.round(Number(angka || 0));
+      return `${state.setup.mataUang}${n.toLocaleString("id-ID")}`;
+    }
+
+    function fmtPolos(angka) {
+      return Math.round(Number(angka || 0)).toLocaleString("id-ID");
+    }
+
+    function fmtPersen(rate) {
+      const pct = (Number(rate) || 0) * 100;
+      return `${Number(pct.toFixed(2))}%`;
+    }
+
+    function bukaMenu(namaMenu, btnEl) {
+      document.querySelectorAll("main section").forEach(s => s.classList.add("hidden"));
+      document.getElementById(`sec-${namaMenu}`).classList.remove("hidden");
+      document.querySelectorAll(".menu-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      document.getElementById("metaModul").textContent = `GLG.EXE — ${namaMenu.toUpperCase()}`;
+      renderSemua();
+    }
+
+    function bukaSubJurnal(sub, btnEl) {
+      ["entry", "daftar", "bukti", "buku-jurnal", "buku-pembantu", "kas-bank"].forEach(id => {
+        document.getElementById(`sub-jurnal-${id}`).classList.add("hidden");
+      });
+      document.getElementById(`sub-jurnal-${sub}`).classList.remove("hidden");
+      document.querySelectorAll("#subnav-jurnal .sub-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderSemua();
+    }
+
+    function bukaSubTabrek(sub, btnEl) {
+      ["update", "sal-awal", "import"].forEach(id => {
+        document.getElementById(`sub-tabrek-${id}`).classList.add("hidden");
+      });
+      document.getElementById(`sub-tabrek-${sub}`).classList.remove("hidden");
+      document.querySelectorAll("#subnav-tabrek .sub-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderSemua();
+    }
+
+    function quitApp() {
+      bukaMenu("quit", document.querySelector(".menu-btn.quit"));
+    }
+
+    function konfirmasiExit() {
+      document.getElementById("hasilQuit").innerHTML =
+        `<div class="status-box info-box">Sesi ditutup. Anda dapat menutup tab browser ini atau klik <strong>Batal</strong> untuk masuk kembali.</div>`;
+    }
+
     function cariTarifTER(kategori, brutoBulanan) {
       const tabel = TER_RATES[kategori] || TER_RATES["TER A"];
       const nilai = Number(brutoBulanan) || 0;
@@ -1164,149 +1241,6 @@
         if (nilai <= baris.max) return baris.rate;
       }
       return 0.34;
-    }
-
-    function buatTunjanganBulanan(nilaiBulan) {
-      const obj = {};
-      BULAN_KEYS.forEach((b, idx) => {
-        obj[b] = Array.isArray(nilaiBulan) ? (Number(nilaiBulan[idx]) || 0) : (Number(nilaiBulan) || 0);
-      });
-      return obj;
-    }
-
-    let dataKaryawan = [
-      {
-        id: 1,
-        nama: "BUDI",
-        jabatan: "helper office",
-        status: "TK/2",
-        ter: "TER B",
-        bulan: 12,
-        gapok: 6200001,
-        tunjanganBulanan: buatTunjanganBulanan([500001, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
-        thr: 6200001,
-        bulanThr: "JANUARI"
-      },
-      {
-        id: 2,
-        nama: "YOS",
-        jabatan: "staff",
-        status: "TK/0",
-        ter: "TER A",
-        bulan: 12,
-        gapok: 50000000,
-        tunjanganBulanan: buatTunjanganBulanan(0),
-        thr: 0,
-        bulanThr: "TIDAK ADA"
-      },
-      {
-        id: 3,
-        nama: "EDNI",
-        jabatan: "staff",
-        status: "K/2",
-        ter: "TER B",
-        bulan: 12,
-        gapok: 20000000,
-        tunjanganBulanan: buatTunjanganBulanan(0),
-        thr: 0,
-        bulanThr: "TIDAK ADA"
-      },
-      {
-        id: 4,
-        nama: "WAWA",
-        jabatan: "staff",
-        status: "TK/2",
-        ter: "TER B",
-        bulan: 12,
-        gapok: 32000000,
-        tunjanganBulanan: buatTunjanganBulanan(0),
-        thr: 0,
-        bulanThr: "TIDAK ADA"
-      },
-      {
-        id: 5,
-        nama: "HENNY",
-        jabatan: "staff",
-        status: "K/0",
-        ter: "TER A",
-        bulan: 12,
-        gapok: 40000000,
-        tunjanganBulanan: buatTunjanganBulanan(0),
-        thr: 0,
-        bulanThr: "TIDAK ADA"
-      },
-      {
-        id: 6,
-        nama: "EKA",
-        jabatan: "staff",
-        status: "TK/1",
-        ter: "TER A",
-        bulan: 12,
-        gapok: 5300000,
-        tunjanganBulanan: buatTunjanganBulanan(0),
-        thr: 0,
-        bulanThr: "TIDAK ADA"
-      },
-      {
-        id: 7,
-        nama: "KOMAR",
-        jabatan: "staff",
-        status: "TK/2",
-        ter: "TER B",
-        bulan: 12,
-        gapok: 5300000,
-        tunjanganBulanan: buatTunjanganBulanan(0),
-        thr: 0,
-        bulanThr: "TIDAK ADA"
-      }
-    ];
-
-    let selectedSlipId = dataKaryawan[0].id;
-    let modeSlip = "bulanan";
-
-    function formatRupiah(angka) {
-      const num = Math.round(Number(angka) || 0);
-      return new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        maximumFractionDigits: 0
-      }).format(num);
-    }
-
-    function formatNominalPolos(angka) {
-      const num = Math.round(Number(angka) || 0);
-      return new Intl.NumberFormat("id-ID", {
-        maximumFractionDigits: 0
-      }).format(num);
-    }
-
-    function formatPersen(rate) {
-      const pct = (Number(rate) || 0) * 100;
-      return `${Number(pct.toFixed(2))}%`;
-    }
-
-    function parseAngka(val) {
-      const cleaned = String(val).replace(/[^\d-]/g, "");
-      return Math.max(0, parseInt(cleaned, 10) || 0);
-    }
-
-    function getTotalTunjangan12Bulan(item) {
-      if (!item || !item.tunjanganBulanan) return 0;
-      return BULAN_KEYS.reduce((sum, key) => sum + (Number(item.tunjanganBulanan[key]) || 0), 0);
-    }
-
-    function getTunjanganBulan(item, labelBulan) {
-      const key = BULAN_LABEL_TO_KEY[String(labelBulan || "").toUpperCase()] || "januari";
-      return Number(item?.tunjanganBulanan?.[key]) || 0;
-    }
-
-    function getThrBulan(item, labelBulan) {
-      const bulanCair = String(item?.bulanThr || "TIDAK ADA").toUpperCase();
-      const bulanPeriode = String(labelBulan || "").toUpperCase();
-      if (bulanCair !== "TIDAK ADA" && bulanCair === bulanPeriode) {
-        return Number(item?.thr) || 0;
-      }
-      return 0;
     }
 
     function hitungTarifProgresif(pkp) {
@@ -1328,427 +1262,193 @@
       return Math.round(pajak);
     }
 
-    function hitungItem(item, labelBulanAktif = "JANUARI") {
-      const ptkp = PTKP_MAP[item.status] || 54000000;
-      const blnSetahun = 12;
-      const gapok = Number(item.gapok) || 0;
-      const thrMaster = Number(item.thr) || 0;
+    function hitungGajiKaryawan(raw, bulanDipilih = "NOVEMBER") {
+      const ptkp = PTKP_MAP[raw.status] || 54000000;
+      const gapok = Number(raw.gapok) || 0;
+      const tunjanganBln = Number(raw.tunjangan) || 0;
+      const thrMaster = Number(raw.thr) || 0;
+      const bulanThr = String(raw.bulanThr || "TIDAK ADA").toUpperCase();
+      const thrBulanIni = bulanThr !== "TIDAK ADA" && bulanThr === String(bulanDipilih).toUpperCase() ? thrMaster : 0;
 
+      // Dasar BPJS dibulatkan ke bawah per Rp100.000
       const dasarBpjs = Math.floor(gapok / 100000) * 100000;
 
+      // Potongan BPJS Karyawan (1 bulan)
       const bpjsKesKryBln = Math.round(dasarBpjs * 0.01);
       const jhtKryBln = Math.round(dasarBpjs * 0.02);
       const jpKryBln = Math.round(dasarBpjs * 0.01);
+      const totalBpjsKryBln = bpjsKesKryBln + jhtKryBln + jpKryBln;
 
+      // Iuran BPJS Perusahaan (1 bulan)
       const bpjsKesPtBln = Math.round(dasarBpjs * 0.04);
       const jhtPtBln = Math.round(dasarBpjs * 0.037);
       const jpPtBln = Math.round(dasarBpjs * 0.02);
       const totalBpjsPtBln = bpjsKesPtBln + jhtPtBln + jpPtBln;
 
-      const totalTunjanganThn = getTotalTunjangan12Bulan(item);
-      const tunjanganBlnDipilih = getTunjanganBulan(item, labelBulanAktif);
-      const tunjanganDesember = Number(item.tunjanganBulanan?.desember) || 0;
-
-      const thrBulanDipilih = getThrBulan(item, labelBulanAktif);
-
-      const brutoBulanan = gapok + thrBulanDipilih + tunjanganBlnDipilih;
-      const tarifTer = cariTarifTER(item.ter, brutoBulanan);
+      // Perhitungan Bulanan + Pengurangan BPJS Karyawan
+      const brutoBulanan = gapok + tunjanganBln + thrBulanIni;
+      const tarifTer = cariTarifTER(raw.ter || "TER A", brutoBulanan);
       const pphBulanan = Math.round(brutoBulanan * tarifTer);
+      const totalPotonganBulanan = pphBulanan + totalBpjsKryBln;
+      const thpBulanan = Math.max(0, brutoBulanan - totalPotonganBulanan);
 
-      const totalPotonganBulanan = pphBulanan;
-      const takeHomePayBulanan = Math.max(0, brutoBulanan - totalPotonganBulanan);
-
-      const pphJanNovList = BULAN_OPTIONS.slice(0, 11).map((labelBln, idx) => {
-        const bKey = BULAN_KEYS[idx];
-        const tunjBln = Number(item.tunjanganBulanan?.[bKey]) || 0;
-        const thrBln = getThrBulan(item, labelBln);
-        const brutoBln = gapok + thrBln + tunjBln;
-        const rateBln = cariTarifTER(item.ter, brutoBln);
-        return Math.round(brutoBln * rateBln);
-      });
-      const totalPphJanNov = pphJanNovList.reduce((acc, v) => acc + v, 0);
-
-      const gapokSetahun = gapok * blnSetahun;
-      const bpjsKesPtSetahun = bpjsKesPtBln * blnSetahun;
-      const jhtPtSetahun = jhtPtBln * blnSetahun;
-      const jpPtSetahun = jpPtBln * blnSetahun;
-
+      // Perhitungan 12 Bulan / Tahunan + Pengurangan BPJS Karyawan 1 Bulan
+      const gapokSetahun = gapok * 12;
+      const bpjsKesPtSetahun = bpjsKesPtBln * 12;
+      const jhtPtSetahun = jhtPtBln * 12;
+      const jpPtSetahun = jpPtBln * 12;
       const pendapatanPokokBpjsThn = gapokSetahun + bpjsKesPtSetahun + jhtPtSetahun + jpPtSetahun;
-      const totalPendapatanSetahun = pendapatanPokokBpjsThn + totalTunjanganThn + thrMaster;
+      const totalTunjanganSetahun = tunjanganBln * 12;
+      const totalPendapatanSetahun = pendapatanPokokBpjsThn + totalTunjanganSetahun + thrMaster;
 
       const biayaJab = Math.min(6000000, Math.round(pendapatanPokokBpjsThn * 0.05));
       const netoThn = Math.max(0, pendapatanPokokBpjsThn - biayaJab);
       const pkp = Math.max(0, Math.floor((netoThn - ptkp) / 1000) * 1000);
       const pphSetahun = hitungTarifProgresif(pkp);
 
-      const selisihPphSetahunMinusJanNov = pphSetahun - totalPphJanNov;
-      const penerimaanDesember = gapok + thrMaster + tunjanganDesember;
-      const thp12Bulan = penerimaanDesember - selisihPphSetahunMinusJanNov;
+      // PPh 21 Jan-Nov (asumsi bulanan tanpa THR kecuali cair di Jan-Nov)
+      const brutoNonThr = gapok + tunjanganBln;
+      const pphBulanNormal = Math.round(brutoNonThr * cariTarifTER(raw.ter || "TER A", brutoNonThr));
+      const pphJanNov = pphBulanNormal * 11;
+      const selisihPphDesember = pphSetahun - pphJanNov;
+
+      const penerimaanDesember = gapok + tunjanganBln + thrMaster;
+      const thp12Bulan = penerimaanDesember - selisihPphDesember - totalBpjsKryBln;
 
       return {
-        ...item,
+        ...raw,
         ptkp,
-        bln: blnSetahun,
-        thrMaster,
-        thrBulanDipilih,
+        thrBulanIni,
         bpjsKesKryBln,
         jhtKryBln,
         jpKryBln,
+        totalBpjsKryBln,
         bpjsKesPtBln,
         jhtPtBln,
         jpPtBln,
-        gapokSetahun,
-        bpjsKesPtSetahun,
-        jhtPtSetahun,
-        jpPtSetahun,
         totalBpjsPtBln,
-        totalTunjanganThn,
-        tunjanganBlnDipilih,
-        tunjanganDesember,
         brutoBulanan,
         tarifTer,
         pphBulanan,
         totalPotonganBulanan,
-        takeHomePayBulanan,
-        pphJanNovList,
-        totalPphJanNov,
+        thpBulanan,
+        gapokSetahun,
+        bpjsKesPtSetahun,
+        jhtPtSetahun,
+        jpPtSetahun,
         pendapatanPokokBpjsThn,
+        totalTunjanganSetahun,
         totalPendapatanSetahun,
         biayaJab,
         netoThn,
         pkp,
         pphSetahun,
-        selisihPphSetahunMinusJanNov,
+        pphJanNov,
+        selisihPphDesember,
         penerimaanDesember,
         thp12Bulan
       };
     }
 
-    function prosesBukaSandi(e) {
-      if (e) e.preventDefault();
-      const inputEl = document.getElementById("sandiInput");
-      const errEl = document.getElementById("sandiError");
-      const val = (inputEl.value || "").trim().toLowerCase();
-      const benar = ambilSandiAktif().trim().toLowerCase();
-
-      if (val === benar) {
-        errEl.textContent = "";
-        document.getElementById("lockScreen").classList.add("hidden");
-        document.getElementById("appShell").classList.remove("hidden");
-        renderSemua();
-      } else {
-        errEl.textContent = "❌ Sandi tidak sesuai. Silakan coba lagi.";
-      }
-    }
-
-    document.getElementById("formSandi").addEventListener("submit", prosesBukaSandi);
-    document.getElementById("btnBukaSandi").addEventListener("click", prosesBukaSandi);
-
-    function kunciKembali() {
-      document.getElementById("sandiInput").value = "";
-      document.getElementById("sandiError").textContent = "";
-      document.getElementById("appShell").classList.add("hidden");
-      document.getElementById("lockScreen").classList.remove("hidden");
-    }
-
-    function pindahHalaman(page) {
-      ["home", "daftar", "hitung", "slip"].forEach(p => {
-        document.getElementById("page-" + p).classList.toggle("hidden", p !== page);
-        const navBtn = document.getElementById("nav-" + p);
-        if (navBtn) navBtn.classList.toggle("active", p === page);
-      });
-      renderSemua();
-    }
-
-    function updateField(id, field, rawValue, autoTer = false) {
-      const item = dataKaryawan.find(k => k.id === id);
-      if (!item) return;
-
-      if (field === "nama") {
-        item.nama = rawValue.toUpperCase();
-        renderHitungTable();
-        renderSlipDropdownAndPaper();
-        renderTabelTunjanganBulanan(true);
-        return;
-      }
-
-      if (field === "jabatan") {
-        item.jabatan = rawValue;
-        renderHitungTable();
-        renderSlipGaji();
-        return;
-      }
-
-      if (field === "bulanThr") {
-        item.bulanThr = rawValue;
-        renderHitungTable();
-        renderSlipGaji();
-        return;
-      }
-
-      if (field === "status") {
-        item.status = rawValue;
-        if (autoTer && TER_BY_STATUS[rawValue]) {
-          item.ter = TER_BY_STATUS[rawValue];
-        }
-        renderDaftarTable();
-      } else if (field === "ter") {
-        item.ter = rawValue;
-      } else if (field === "bulan") {
-        item.bulan = 12;
-        renderDaftarTable();
-      } else if (["gapok", "thr"].includes(field)) {
-        item[field] = parseAngka(rawValue);
-      }
-
-      renderHitungTable();
-      renderSlipDropdownAndPaper();
-    }
-
-    function updateTunjanganBulanan(id, bulanKey, rawValue) {
-      const item = dataKaryawan.find(k => k.id === id);
-      if (!item) return;
-
-      item.tunjanganBulanan[bulanKey] = parseAngka(rawValue);
-
-      const totalEl = document.getElementById(`total-tunjangan-row-${id}`);
-      if (totalEl) {
-        totalEl.textContent = formatRupiah(getTotalTunjangan12Bulan(item));
-      }
-
-      const daftarTotalEl = document.getElementById(`daftar-total-tunjangan-${id}`);
-      if (daftarTotalEl) {
-        daftarTotalEl.textContent = formatRupiah(getTotalTunjangan12Bulan(item));
-      }
-
-      renderHitungTable();
+    function setModeSlip(mode) {
+      modeSlip = mode;
+      document.getElementById("btnSlipBulanan").className = mode === "bulanan" ? "btn" : "btn btn-outline";
+      document.getElementById("btnSlip12Bulan").className = mode === "12bulan" ? "btn" : "btn btn-outline";
       renderSlipGaji();
     }
 
-    function tambahKaryawan() {
-      const nextId = dataKaryawan.length ? Math.max(...dataKaryawan.map(k => k.id)) + 1 : 1;
+    function isiFormEditKaryawan(raw) {
+      if (!raw) return;
+      document.getElementById("editSlipNama").value = raw.nama || "";
+      document.getElementById("editSlipJabatan").value = raw.jabatan || "";
+      document.getElementById("editSlipStatus").value = raw.status || "TK/0";
+      document.getElementById("editSlipTer").value = raw.ter || "TER A";
+      document.getElementById("editSlipGapok").value = Number(raw.gapok) || 0;
+      document.getElementById("editSlipTunjangan").value = Number(raw.tunjangan) || 0;
+      document.getElementById("editSlipThr").value = Number(raw.thr) || 0;
+      document.getElementById("editSlipBulanThr").value = raw.bulanThr || "TIDAK ADA";
+    }
+
+    function updateKaryawanSlipAktif(autoTer = false) {
+      const raw = state.karyawan.find(k => k.id === selectedSlipId) || state.karyawan[0];
+      if (!raw) return;
+
+      const statusVal = document.getElementById("editSlipStatus").value;
+      if (autoTer && TER_BY_STATUS[statusVal]) {
+        document.getElementById("editSlipTer").value = TER_BY_STATUS[statusVal];
+      }
+
+      raw.nama = (document.getElementById("editSlipNama").value || "").toUpperCase();
+      raw.jabatan = document.getElementById("editSlipJabatan").value || "staff";
+      raw.status = statusVal;
+      raw.ter = document.getElementById("editSlipTer").value;
+      raw.gapok = Math.max(0, Number(document.getElementById("editSlipGapok").value || 0));
+      raw.tunjangan = Math.max(0, Number(document.getElementById("editSlipTunjangan").value || 0));
+      raw.thr = Math.max(0, Number(document.getElementById("editSlipThr").value || 0));
+      raw.bulanThr = document.getElementById("editSlipBulanThr").value;
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderSlipGaji(true);
+    }
+
+    function tambahKaryawanSlip() {
+      const nextId = state.karyawan.length ? Math.max(...state.karyawan.map(k => k.id)) + 1 : 1;
       const baru = {
         id: nextId,
-        nama: "KARYAWAN BARU " + nextId,
+        nama: "KARYAWAN " + nextId,
         jabatan: "staff",
         status: "TK/0",
         ter: "TER A",
-        bulan: 12,
         gapok: 6000000,
-        tunjanganBulanan: buatTunjanganBulanan(0),
+        tunjangan: 0,
         thr: 0,
         bulanThr: "TIDAK ADA"
       };
-      dataKaryawan.push(baru);
+      state.karyawan.push(baru);
       selectedSlipId = baru.id;
-      renderSemua();
+      simpanState();
     }
 
-    function hapusKaryawan(id) {
-      if (dataKaryawan.length <= 1) {
-        alert("Minimal harus ada 1 data karyawan.");
-        return;
-      }
-      dataKaryawan = dataKaryawan.filter(k => k.id !== id);
-      if (selectedSlipId === id) {
-        selectedSlipId = dataKaryawan[0].id;
-      }
-      renderSemua();
-    }
-
-    function bukaSlipUntuk(id) {
-      selectedSlipId = id;
-      pindahHalaman("slip");
-    }
-
-    function renderDaftarTable() {
-      const tbody = document.getElementById("daftarBody");
-      const opsiBulanThr = ["TIDAK ADA", ...BULAN_OPTIONS];
-
-      tbody.innerHTML = dataKaryawan.map((k, idx) => {
-        const totalTunj = getTotalTunjangan12Bulan(k);
-        const bulanThrAktif = k.bulanThr || "TIDAK ADA";
-        return `
-          <tr>
-            <td>${idx + 1}</td>
-            <td>
-              <input type="text" class="inline-input" value="${k.nama}"
-                oninput="updateField(${k.id}, 'nama', this.value)" />
-            </td>
-            <td>
-              <input type="text" class="inline-input" value="${k.jabatan || "staff"}"
-                oninput="updateField(${k.id}, 'jabatan', this.value)" />
-            </td>
-            <td>
-              <select class="inline-select" onchange="updateField(${k.id}, 'status', this.value, true)">
-                ${Object.keys(PTKP_MAP).map(st => `<option value="${st}" ${k.status === st ? "selected" : ""}>${st}</option>`).join("")}
-              </select>
-            </td>
-            <td>
-              <select class="inline-select" onchange="updateField(${k.id}, 'ter', this.value)">
-                <option value="TER A" ${k.ter === "TER A" ? "selected" : ""}>TER A</option>
-                <option value="TER B" ${k.ter === "TER B" ? "selected" : ""}>TER B</option>
-                <option value="TER C" ${k.ter === "TER C" ? "selected" : ""}>TER C</option>
-              </select>
-            </td>
-            <td>
-              <input type="number" min="12" max="12" class="inline-input" style="width:68px;" value="12"
-                onchange="updateField(${k.id}, 'bulan', this.value)" />
-            </td>
-            <td>
-              <input type="number" class="inline-input num" value="${k.gapok}"
-                onchange="updateField(${k.id}, 'gapok', this.value)" />
-            </td>
-            <td class="num" id="daftar-total-tunjangan-${k.id}"><strong>${formatRupiah(totalTunj)}</strong></td>
-            <td>
-              <input type="number" class="inline-input num" value="${k.thr}"
-                onchange="updateField(${k.id}, 'thr', this.value)" />
-            </td>
-            <td>
-              <select class="inline-select" style="min-width:118px;" onchange="updateField(${k.id}, 'bulanThr', this.value)">
-                ${opsiBulanThr.map(b => `<option value="${b}" ${bulanThrAktif === b ? "selected" : ""}>${b}</option>`).join("")}
-              </select>
-            </td>
-            <td>
-              <button type="button" class="btn-danger" style="padding:6px 10px;" onclick="hapusKaryawan(${k.id})">Hapus</button>
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function renderTabelTunjanganBulanan(syncNamesOnly = false) {
-      const tbody = document.getElementById("bodyTunjanganBulanan");
-      if (!tbody) return;
-
-      if (syncNamesOnly) {
-        dataKaryawan.forEach(k => {
-          const nameInput = document.getElementById(`tunj-nama-${k.id}`);
-          if (nameInput && nameInput.value !== k.nama) {
-            nameInput.value = k.nama;
-          }
-        });
-        return;
-      }
-
-      tbody.innerHTML = dataKaryawan.map(k => {
-        const cellsBulan = BULAN_KEYS.map(key => {
-          const val = Number(k.tunjanganBulanan[key]) || 0;
-          return `
-            <td>
-              <input type="number" min="0" class="tunjangan-cell-input" value="${val}"
-                oninput="updateTunjanganBulanan(${k.id}, '${key}', this.value)" />
-            </td>
-          `;
-        }).join("");
-
-        const totalThn = getTotalTunjangan12Bulan(k);
-
-        return `
-          <tr>
-            <td>
-              <input type="text" id="tunj-nama-${k.id}" class="tunjangan-cell-input nama-col" value="${k.nama}"
-                oninput="updateField(${k.id}, 'nama', this.value)" />
-            </td>
-            ${cellsBulan}
-            <td id="total-tunjangan-row-${k.id}" style="text-align:right; font-weight:700; background:#fef9c3;">
-              ${formatRupiah(totalThn)}
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function renderHitungTable() {
-      const tbody = document.getElementById("hitungBody");
-      const bulanEl = document.getElementById("pilihBulanSlip");
-      const labelBulan = bulanEl ? bulanEl.value : "JANUARI";
-
-      tbody.innerHTML = dataKaryawan.map((raw, idx) => {
-        const k = hitungItem(raw, labelBulan);
-        return `
-          <tr>
-            <td>${idx + 1}</td>
-            <td><strong>${k.nama}</strong></td>
-            <td>${k.jabatan || "staff"}</td>
-            <td>${k.status}</td>
-            <td class="num">${formatRupiah(k.ptkp)}</td>
-            <td><span style="color:var(--naruto-gold); font-weight:700;">${k.ter}</span></td>
-            <td>12</td>
-            <td class="num">${formatRupiah(k.gapok)}</td>
-            <td class="num">${formatRupiah(k.tunjanganBlnDipilih)}</td>
-            <td class="num">${formatRupiah(k.thrBulanDipilih)}</td>
-            <td class="num"><strong>${formatRupiah(k.brutoBulanan)}</strong></td>
-            <td class="num">${formatPersen(k.tarifTer)}</td>
-            <td class="num">${formatRupiah(k.pphBulanan)}</td>
-            <td class="num"><strong>${formatRupiah(k.takeHomePayBulanan)}</strong></td>
-            <td class="num">${formatRupiah(k.pendapatanPokokBpjsThn)}</td>
-            <td class="num">${formatRupiah(k.biayaJab)}</td>
-            <td class="num">${formatRupiah(k.netoThn)}</td>
-            <td class="num">${formatRupiah(k.pkp)}</td>
-            <td class="num"><strong>${formatRupiah(k.pphSetahun)}</strong></td>
-            <td class="num">${formatRupiah(k.totalPphJanNov)}</td>
-            <td class="num"><strong>${formatRupiah(k.thp12Bulan)}</strong></td>
-            <td>
-              <button type="button" class="btn-secondary" style="padding:5px 9px; font-size:0.78rem;" onclick="bukaSlipUntuk(${k.id})">Slip</button>
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function renderSlipDropdownAndPaper() {
+    function renderSlipGaji(skipFormSync = false) {
       const sel = document.getElementById("pilihKaryawanSlip");
-      sel.innerHTML = dataKaryawan.map(k =>
+      if (!sel) return;
+
+      sel.innerHTML = state.karyawan.map(k =>
         `<option value="${k.id}" ${k.id === selectedSlipId ? "selected" : ""}>${k.nama} (${k.status} • ${k.ter})</option>`
       ).join("");
 
-      renderSlipGaji();
-    }
-
-    function setModeSlip(mode) {
-      modeSlip = mode;
-      const btnBln = document.getElementById("btnModeBulanan");
-      const btn12 = document.getElementById("btnMode12Bulan");
-      if (btnBln && btn12) {
-        btnBln.className = mode === "bulanan" ? "btn-primary" : "btn-secondary";
-        btn12.className = mode === "12bulan" ? "btn-primary" : "btn-secondary";
-      }
-      renderSlipGaji();
-    }
-
-    function renderSlipGaji() {
-      const sel = document.getElementById("pilihKaryawanSlip");
-      if (sel && sel.value) {
+      if (sel.value) {
         selectedSlipId = Number(sel.value);
       }
 
-      const bulanEl = document.getElementById("pilihBulanSlip");
-      const namaBulan = bulanEl ? bulanEl.value : "JANUARI";
-
-      const raw = dataKaryawan.find(item => item.id === selectedSlipId) || dataKaryawan[0];
+      const raw = state.karyawan.find(k => k.id === selectedSlipId) || state.karyawan[0];
       if (!raw) return;
 
-      const k = hitungItem(raw, namaBulan);
-      const is12Bulan = modeSlip === "12bulan";
+      if (!skipFormSync) {
+        isiFormEditKaryawan(raw);
+      }
 
-      if (!is12Bulan) {
-        document.getElementById("slipPaper").innerHTML = `
+      const namaBulan = document.getElementById("pilihBulanSlip").value || "NOVEMBER";
+      const k = hitungGajiKaryawan(raw, namaBulan);
+      const paper = document.getElementById("slipPaper");
+
+      if (modeSlip === "bulanan") {
+        paper.innerHTML = `
           <table class="slip-meta-box">
             <tr>
-              <td style="width:105px;">Nama</td>
+              <td style="width:110px;">Nama</td>
               <td style="width:16px;">:</td>
               <td><strong>${k.nama}</strong></td>
             </tr>
             <tr>
               <td>Jabatan</td>
               <td>:</td>
-              <td>${k.jabatan || "helper office"}</td>
+              <td>${k.jabatan}</td>
             </tr>
             <tr>
               <td>Status</td>
               <td>:</td>
-              <td>${k.status} (${k.ter} • ${formatPersen(k.tarifTer)})</td>
+              <td>${k.status} (${k.ter} • ${fmtPersen(k.tarifTer)})</td>
             </tr>
             <tr>
               <td>Bulan</td>
@@ -1760,81 +1460,81 @@
           <table class="slip-table">
             <thead>
               <tr>
-                <th style="text-align:left; width:40%;">DESKRIPSI</th>
-                <th colspan="2">KARYAWAN</th>
-                <th colspan="2">PERUSAHAAN</th>
+                <th style="text-align:left; width:44%;">DESKRIPSI</th>
+                <th colspan="2">POTONGAN KARYAWAN</th>
+                <th colspan="2">PENDAPATAN / PERUSAHAAN</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td>Gaji Pokok</td>
-                <td style="border-right:none; width:28px;">Rp</td>
-                <td style="border-left:none; text-align:right;">${formatNominalPolos(k.gapok)}</td>
                 <td style="border-right:none; width:28px;"></td>
                 <td style="border-left:none; text-align:right;"></td>
-              </tr>
-              <tr>
-                <td>BPJS Kes</td>
-                <td style="border-right:none;">Rp</td>
-                <td style="border-left:none; text-align:right;">${formatNominalPolos(k.bpjsKesKryBln)}</td>
-                <td style="border-right:none;">Rp</td>
-                <td style="border-left:none; text-align:right;">${formatNominalPolos(k.bpjsKesPtBln)}</td>
-              </tr>
-              <tr>
-                <td>JHT</td>
-                <td style="border-right:none;">Rp</td>
-                <td style="border-left:none; text-align:right;">${formatNominalPolos(k.jhtKryBln)}</td>
-                <td style="border-right:none;">Rp</td>
-                <td style="border-left:none; text-align:right;">${formatNominalPolos(k.jhtPtBln)}</td>
-              </tr>
-              <tr>
-                <td>JP</td>
-                <td style="border-right:none;">Rp</td>
-                <td style="border-left:none; text-align:right;">${formatNominalPolos(k.jpKryBln)}</td>
-                <td style="border-right:none;">Rp</td>
-                <td style="border-left:none; text-align:right;">${formatNominalPolos(k.jpPtBln)}</td>
-              </tr>
-              <tr>
-                <td>THR</td>
-                <td style="border-right:none;"></td>
-                <td style="border-left:none; text-align:right;"></td>
-                <td style="border-right:none;">${k.thrBulanDipilih > 0 ? "Rp" : ""}</td>
-                <td style="border-left:none; text-align:right;">${k.thrBulanDipilih > 0 ? formatNominalPolos(k.thrBulanDipilih) : ""}</td>
+                <td style="border-right:none; width:28px;">Rp</td>
+                <td style="border-left:none; text-align:right;">${fmtPolos(k.gapok)}</td>
               </tr>
               <tr>
                 <td>Tunjangan</td>
                 <td style="border-right:none;"></td>
                 <td style="border-left:none; text-align:right;"></td>
                 <td style="border-right:none;">Rp</td>
-                <td style="border-left:none; text-align:right;">${formatNominalPolos(k.tunjanganBlnDipilih)}</td>
-              </tr>
-              <tr class="slip-highlight-row">
-                <td>PPh 21</td>
-                <td style="border-right:none;">Rp</td>
-                <td style="border-left:none; text-align:right;"></td>
-                <td style="border-right:none;"></td>
-                <td style="border-left:none; text-align:right;">${formatNominalPolos(k.pphBulanan)}</td>
+                <td style="border-left:none; text-align:right;">${fmtPolos(k.tunjangan)}</td>
               </tr>
               <tr>
-                <td><strong>TOTAL BRUTO</strong></td>
-                <td style="border-right:none; font-weight:700;">Rp</td>
-                <td style="border-left:none; text-align:right; font-weight:700;"></td>
-                <td style="border-right:none; font-weight:700;"></td>
-                <td style="border-left:none; text-align:right; font-weight:700;">${formatNominalPolos(k.brutoBulanan)}</td>
+                <td>THR</td>
+                <td style="border-right:none;"></td>
+                <td style="border-left:none; text-align:right;"></td>
+                <td style="border-right:none;">Rp</td>
+                <td style="border-left:none; text-align:right;">${fmtPolos(k.thrBulanIni)}</td>
+              </tr>
+              <tr>
+                <td>BPJS Kesehatan (Kry 1% / PT 4%)</td>
+                <td style="border-right:none;">Rp</td>
+                <td style="border-left:none; text-align:right;">${fmtPolos(k.bpjsKesKryBln)}</td>
+                <td style="border-right:none;">Rp</td>
+                <td style="border-left:none; text-align:right;">${fmtPolos(k.bpjsKesPtBln)}</td>
+              </tr>
+              <tr>
+                <td>JHT (Kry 2% / PT 3,7%)</td>
+                <td style="border-right:none;">Rp</td>
+                <td style="border-left:none; text-align:right;">${fmtPolos(k.jhtKryBln)}</td>
+                <td style="border-right:none;">Rp</td>
+                <td style="border-left:none; text-align:right;">${fmtPolos(k.jhtPtBln)}</td>
+              </tr>
+              <tr>
+                <td>JP (Kry 1% / PT 2%)</td>
+                <td style="border-right:none;">Rp</td>
+                <td style="border-left:none; text-align:right;">${fmtPolos(k.jpKryBln)}</td>
+                <td style="border-right:none;">Rp</td>
+                <td style="border-left:none; text-align:right;">${fmtPolos(k.jpPtBln)}</td>
               </tr>
               <tr class="slip-highlight-row">
-                <td>TOTAL POTONGAN KARYAWAN</td>
+                <td>PPh 21 (${k.ter} • ${fmtPersen(k.tarifTer)})</td>
                 <td style="border-right:none;">Rp</td>
-                <td style="border-left:none; text-align:right;"></td>
+                <td style="border-left:none; text-align:right;">${fmtPolos(k.pphBulanan)}</td>
                 <td style="border-right:none;"></td>
-                <td style="border-left:none; text-align:right;">${formatNominalPolos(k.totalPotonganBulanan)}</td>
+                <td style="border-left:none; text-align:right;"></td>
+              </tr>
+              <tr>
+                <td><strong>TOTAL BRUTO BULANAN</strong></td>
+                <td style="border-right:none;"></td>
+                <td style="border-left:none; text-align:right;"></td>
+                <td style="border-right:none; font-weight:700;">Rp</td>
+                <td style="border-left:none; text-align:right; font-weight:700;">${fmtPolos(k.brutoBulanan)}</td>
+              </tr>
+              <tr class="slip-highlight-row">
+                <td>TOTAL POTONGAN KARYAWAN (PPh 21 + BPJS Kry)</td>
+                <td style="border-right:none;">Rp</td>
+                <td style="border-left:none; text-align:right;">${fmtPolos(k.totalPotonganBulanan)}</td>
+                <td style="border-right:none;"></td>
+                <td style="border-left:none; text-align:right;"></td>
               </tr>
               <tr class="slip-total">
-                <td>TAKE HOME PAY</td>
+                <td>TAKE HOME PAY (Bruto − PPh 21 − BPJS Karyawan)</td>
                 <td style="border-right:none;">Rp</td>
-                <td style="border-left:none; text-align:right;"></td>
+                <td style="border-left:none; text-align:right;">${fmtPolos(k.thpBulanan)}</td>
                 <td style="border-right:none;"></td>
-                <td style="border-left:none; text-align:right;">${formatNominalPolos(k.takeHomePayBulanan)}</td>
+                <td style="border-left:none; text-align:right;"></td>
               </tr>
             </tbody>
           </table>
@@ -1842,7 +1542,7 @@
           <div class="slip-footer">
             <div>
               <div>Disetujui Oleh,</div>
-              <div style="margin-top:34px; font-weight:700;">Hanny Indramulya</div>
+              <div style="margin-top:34px; font-weight:700;">${state.setup.username}</div>
             </div>
             <div style="text-align:right;">
               <div>Penerima,</div>
@@ -1853,7 +1553,7 @@
         return;
       }
 
-      document.getElementById("slipPaper").innerHTML = `
+      paper.innerHTML = `
         <table class="slip-meta-box">
           <tr>
             <td style="width:120px;">Nama</td>
@@ -1864,8 +1564,8 @@
           <tr>
             <td>Jabatan</td>
             <td>:</td>
-            <td>${k.jabatan || "helper office"}</td>
-            <td style="text-align:right;">PTKP (${k.status}): <strong>${formatRupiah(k.ptkp)}</strong></td>
+            <td>${k.jabatan}</td>
+            <td style="text-align:right;">PTKP (${k.status}): <strong>${fmt(k.ptkp)}</strong></td>
           </tr>
           <tr>
             <td>Status</td>
@@ -1878,105 +1578,97 @@
         <table class="slip-table">
           <thead>
             <tr>
-              <th style="text-align:left; width:60%;">URAIAN PERHITUNGAN SETAHUN (12 BULAN)</th>
-              <th colspan="2">NOMINAL (Rp)</th>
+              <th style="text-align:left; width:64%;">URAIAN PERHITUNGAN SETAHUN (12 BULAN)</th>
+              <th colspan="2">NOMINAL</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td>Gaji Pokok (12 Bulan)</td>
               <td style="border-right:none; width:28px;">Rp</td>
-              <td style="border-left:none; text-align:right;">${formatNominalPolos(k.gapokSetahun)}</td>
+              <td style="border-left:none; text-align:right;">${fmtPolos(k.gapokSetahun)}</td>
             </tr>
             <tr>
               <td>BPJS Kesehatan PT (4% × 12 Bln)</td>
               <td style="border-right:none;">Rp</td>
-              <td style="border-left:none; text-align:right;">${formatNominalPolos(k.bpjsKesPtSetahun)}</td>
+              <td style="border-left:none; text-align:right;">${fmtPolos(k.bpjsKesPtSetahun)}</td>
             </tr>
             <tr>
               <td>JHT Perusahaan (3,7% × 12 Bln)</td>
               <td style="border-right:none;">Rp</td>
-              <td style="border-left:none; text-align:right;">${formatNominalPolos(k.jhtPtSetahun)}</td>
+              <td style="border-left:none; text-align:right;">${fmtPolos(k.jhtPtSetahun)}</td>
             </tr>
             <tr>
               <td>JP Perusahaan (2% × 12 Bln)</td>
               <td style="border-right:none;">Rp</td>
-              <td style="border-left:none; text-align:right;">${formatNominalPolos(k.jpPtSetahun)}</td>
+              <td style="border-left:none; text-align:right;">${fmtPolos(k.jpPtSetahun)}</td>
             </tr>
             <tr>
               <td><strong>Pendapatan Pokok + BPJS PT Setahun</strong></td>
               <td style="border-right:none; font-weight:700;">Rp</td>
-              <td style="border-left:none; text-align:right; font-weight:700;">${formatNominalPolos(k.pendapatanPokokBpjsThn)}</td>
+              <td style="border-left:none; text-align:right; font-weight:700;">${fmtPolos(k.pendapatanPokokBpjsThn)}</td>
             </tr>
             <tr>
               <td>Total Tunjangan (12 Bulan) + THR</td>
               <td style="border-right:none;">Rp</td>
-              <td style="border-left:none; text-align:right;">${formatNominalPolos(k.totalTunjanganThn + k.thrMaster)}</td>
-            </tr>
-            <tr>
-              <td><strong>Total Pendapatan Setahun</strong></td>
-              <td style="border-right:none; font-weight:700;">Rp</td>
-              <td style="border-left:none; text-align:right; font-weight:700;">${formatNominalPolos(k.totalPendapatanSetahun)}</td>
+              <td style="border-left:none; text-align:right;">${fmtPolos(k.totalTunjanganSetahun + k.thr)}</td>
             </tr>
             <tr class="slip-highlight-row">
               <td>1. Biaya Jabatan (5% Pend. Pokok+BPJS PT, maks. Rp6.000.000)</td>
               <td style="border-right:none;">Rp</td>
-              <td style="border-left:none; text-align:right;">${formatNominalPolos(k.biayaJab)}</td>
+              <td style="border-left:none; text-align:right;">${fmtPolos(k.biayaJab)}</td>
             </tr>
             <tr>
-              <td>2. Penghasilan Neto Setahun (Pend. Pokok+BPJS PT − Biaya Jabatan)</td>
+              <td>2. Penghasilan Neto Setahun</td>
               <td style="border-right:none; font-weight:700;">Rp</td>
-              <td style="border-left:none; text-align:right; font-weight:700;">${formatNominalPolos(k.netoThn)}</td>
+              <td style="border-left:none; text-align:right; font-weight:700;">${fmtPolos(k.netoThn)}</td>
             </tr>
             <tr>
               <td>3. PTKP (${k.status})</td>
               <td style="border-right:none;">Rp</td>
-              <td style="border-left:none; text-align:right;">${formatNominalPolos(k.ptkp)}</td>
+              <td style="border-left:none; text-align:right;">${fmtPolos(k.ptkp)}</td>
             </tr>
             <tr>
-              <td>4. Penghasilan Kena Pajak (PKP = Neto − PTKP)</td>
+              <td>4. Penghasilan Kena Pajak (PKP)</td>
               <td style="border-right:none; font-weight:700;">Rp</td>
-              <td style="border-left:none; text-align:right; font-weight:700;">${formatNominalPolos(k.pkp)}</td>
+              <td style="border-left:none; text-align:right; font-weight:700;">${fmtPolos(k.pkp)}</td>
             </tr>
             <tr class="slip-highlight-row">
               <td>5. PPh 21 Setahun</td>
               <td style="border-right:none;">Rp</td>
-              <td style="border-left:none; text-align:right;">${formatNominalPolos(k.pphSetahun)}</td>
+              <td style="border-left:none; text-align:right;">${fmtPolos(k.pphSetahun)}</td>
             </tr>
             <tr>
               <td>PPh 21 Bulan Januari s.d. November</td>
               <td style="border-right:none;">Rp</td>
-              <td style="border-left:none; text-align:right;">${formatNominalPolos(k.totalPphJanNov)}</td>
+              <td style="border-left:none; text-align:right;">${fmtPolos(k.pphJanNov)}</td>
             </tr>
             <tr>
-              <td><strong>PPh 21 Setahun − PPh 21 (Jan–Nov)</strong></td>
-              <td style="border-right:none; font-weight:700;">Rp</td>
-              <td style="border-left:none; text-align:right; font-weight:700;">${formatNominalPolos(k.selisihPphSetahunMinusJanNov)}</td>
-            </tr>
-            <tr>
-              <td>Gaji Sebulan + THR + Tunjangan Bulan Desember</td>
+              <td>Selisih PPh 21 Akhir Tahun (PPh 21 Setahun − Jan–Nov)</td>
               <td style="border-right:none;">Rp</td>
-              <td style="border-left:none; text-align:right;">${formatNominalPolos(k.penerimaanDesember)}</td>
+              <td style="border-left:none; text-align:right;">${fmtPolos(k.selisihPphDesember)}</td>
+            </tr>
+            <tr>
+              <td>Potongan BPJS Karyawan 1 Bulan (Kes 1% + JHT 2% + JP 1%)</td>
+              <td style="border-right:none;">Rp</td>
+              <td style="border-left:none; text-align:right;">${fmtPolos(k.totalBpjsKryBln)}</td>
             </tr>
             <tr class="slip-total">
-              <td>TAKE HOME PAY (Gaji Sebulan + THR + Tunj. Des − [PPh 21 Setahun − PPh 21 Jan–Nov])</td>
+              <td>TAKE HOME PAY (Gaji + Tunjangan + THR − Selisih PPh 21 − BPJS Kry 1 Bln)</td>
               <td style="border-right:none;">Rp</td>
-              <td style="border-left:none; text-align:right;">${formatNominalPolos(k.thp12Bulan)}</td>
+              <td style="border-left:none; text-align:right;">${fmtPolos(k.thp12Bulan)}</td>
             </tr>
           </tbody>
         </table>
 
         <div class="slip-info-box">
-          <strong>Referensi Tarif PTKP Tahunan:</strong><br/>
-          • <strong>Tidak Kawin (TK):</strong> TK/0 = Rp54.000.000 • TK/1 = Rp58.500.000 • TK/2 = Rp63.000.000 • TK/3 = Rp67.500.000<br/>
-          • <strong>Kawin (K):</strong> K/0 = Rp58.500.000 • K/1 = Rp63.000.000 • K/2 = Rp67.500.000 • K/3 = Rp72.000.000<br/>
-          • <strong>Kawin Penghasilan Istri Digabung (K/I):</strong> K/I/0 = Rp112.500.000 • K/I/1 = Rp117.000.000 • K/I/2 = Rp121.500.000 • K/I/3 = Rp126.000.000
+          <strong>Rincian BPJS Karyawan (1 Bulan):</strong> BPJS Kesehatan (1%) = ${fmt(k.bpjsKesKryBln)} • JHT (2%) = ${fmt(k.jhtKryBln)} • JP (1%) = ${fmt(k.jpKryBln)} • Total = <strong>${fmt(k.totalBpjsKryBln)}</strong>.
         </div>
 
         <div class="slip-footer">
           <div>
             <div>Disetujui Oleh,</div>
-            <div style="margin-top:34px; font-weight:700;">Hanny Indramulya</div>
+            <div style="margin-top:34px; font-weight:700;">${state.setup.username}</div>
           </div>
           <div style="text-align:right;">
             <div>Penerima,</div>
@@ -1986,224 +1678,439 @@
       `;
     }
 
-    const JSONBIN_BIN_ID = "6b05a031ac6210605aa0db14";
-    const JSONBIN_API_KEY = "$2a$10$445Fc4XldKJrwz.kIfmZ9egiauM0Urvr7Kw2S2jNcfsyZvtMQ4lTi";
-    const PORTAL_SLIPS_KEY = "konoha_portal_slips_v1";
+    function renderSelectAkun() {
+      const sorted = [...state.coa].sort((a, b) => a.kode.localeCompare(b.kode));
+      const opts = sorted.map(a => `<option value="${a.kode}">${a.kode} — ${a.nama}</option>`).join("");
 
-    function bangunPayloadPortal(tanggalKirim, waktuKirim, bulanDipilih) {
-      const slips = {};
-      const daftarNama = [];
+      const prevD = document.getElementById("jDebitAkun").value;
+      const prevK = document.getElementById("jKreditAkun").value;
+      document.getElementById("jDebitAkun").innerHTML = opts;
+      document.getElementById("jKreditAkun").innerHTML = opts;
+      if (prevD) document.getElementById("jDebitAkun").value = prevD;
+      if (prevK) document.getElementById("jKreditAkun").value = prevK;
 
-      dataKaryawan.forEach((raw) => {
-        const namaKey = String(raw.nama || "").trim().toUpperCase();
-        if (!namaKey) return;
+      const prevBp = document.getElementById("bpRekening").value;
+      document.getElementById("bpRekening").innerHTML = opts;
+      if (prevBp) document.getElementById("bpRekening").value = prevBp;
 
-        daftarNama.push(namaKey);
+      const kasOpts = sorted
+        .filter(a => a.nama.toLowerCase().includes("kas") || a.nama.toLowerCase().includes("bank") || a.kode.startsWith("101") || a.kode.startsWith("11"))
+        .map(a => `<option value="${a.kode}">${a.kode} — ${a.nama}</option>`)
+        .join("");
+      const prevKb = document.getElementById("kbRekening").value;
+      document.getElementById("kbRekening").innerHTML = kasOpts || opts;
+      if (prevKb) document.getElementById("kbRekening").value = prevKb;
 
-        const blnCalc = hitungItem(raw, bulanDipilih);
-        const thnCalc = hitungItem(raw, "DESEMBER");
-        const tunjanganArr = BULAN_KEYS.map(b => Number(raw.tunjanganBulanan?.[b]) || 0);
+      const prevSa = document.getElementById("saKode").value;
+      document.getElementById("saKode").innerHTML = opts;
+      if (prevSa) document.getElementById("saKode").value = prevSa;
+    }
 
-        slips[namaKey] = {
-          nama: namaKey,
-          jabatan: raw.jabatan || "staff",
-          status: raw.status,
-          ter: raw.ter,
-          gapok: Number(raw.gapok) || 0,
-          thr: Number(raw.thr) || 0,
-          bulanThr: raw.bulanThr || "TIDAK ADA",
-          tunjanganBulanan: tunjanganArr,
-          periodeBulan: bulanDipilih,
-          bulanTerkirim: bulanDipilih,
-          bulanTersedia: [bulanDipilih],
-          tanggalKirim,
-          waktuKirim,
-          bulanan: {
-            gapok: blnCalc.gapok,
-            tunjangan: blnCalc.tunjanganBlnDipilih,
-            thr: blnCalc.thrBulanDipilih,
-            bruto: blnCalc.brutoBulanan,
-            tarifTer: blnCalc.tarifTer,
-            pph21: blnCalc.pphBulanan,
-            thp: blnCalc.takeHomePayBulanan,
-            bpjsKry: {
-              kes: blnCalc.bpjsKesKryBln,
-              jht: blnCalc.jhtKryBln,
-              jp: blnCalc.jpKryBln
-            },
-            bpjsPt: {
-              kes: blnCalc.bpjsKesPtBln,
-              jht: blnCalc.jhtPtBln,
-              jp: blnCalc.jpPtBln
-            }
-          },
-          tahunan: {
-            pendapatanPokokBpjsThn: thnCalc.pendapatanPokokBpjsThn,
-            totalTunjanganThn: thnCalc.totalTunjanganThn,
-            biayaJab: thnCalc.biayaJab,
-            netoThn: thnCalc.netoThn,
-            ptkp: thnCalc.ptkp,
-            pkp: thnCalc.pkp,
-            pphSetahun: thnCalc.pphSetahun,
-            totalPphJanNov: thnCalc.totalPphJanNov,
-            selisihPph: thnCalc.selisihPphSetahunMinusJanNov,
-            thp12Bulan: thnCalc.thp12Bulan
-          }
-        };
+    function previewJurnal() {
+      const bukti = document.getElementById("jBukti").value.trim() || "(Auto)";
+      const tgl = document.getElementById("jTanggal").value;
+      const ket = document.getElementById("jKet").value.trim() || "-";
+      const dNom = Number(document.getElementById("jDebitNom").value || 0);
+      const kNom = Number(document.getElementById("jKreditNom").value || 0);
+      document.getElementById("boxPreviewJurnal").innerHTML = `
+        <div class="status-box info-box">
+          Preview: Bukti <strong>${bukti}</strong> | Tgl <strong>${tgl}</strong> | ${ket} | Debet ${fmt(dNom)} / Kredit ${fmt(kNom)}
+        </div>`;
+    }
+
+    function tambahJurnal(e) {
+      e.preventDefault();
+      const buktiInput = document.getElementById("jBukti").value.trim();
+      const tanggal = document.getElementById("jTanggal").value;
+      const ket = document.getElementById("jKet").value.trim();
+      const dKode = document.getElementById("jDebitAkun").value;
+      const dNom = Number(document.getElementById("jDebitNom").value);
+      const kKode = document.getElementById("jKreditAkun").value;
+      const kNom = Number(document.getElementById("jKreditNom").value);
+
+      if (dNom !== kNom || dNom <= 0) {
+        alert("Nominal Debet dan Kredit harus sama dan lebih dari 0.");
+        return;
+      }
+
+      const dAkun = state.coa.find(x => x.kode === dKode);
+      const kAkun = state.coa.find(x => x.kode === kKode);
+      const noUrut = String(state.jurnal.length + 1).padStart(3, "0");
+      const bukti = buktiInput || `${noUrut}/BJJ/XI/2026`;
+
+      state.jurnal.push({
+        bukti,
+        tanggal,
+        ket,
+        dKode,
+        dNama: dAkun ? dAkun.nama : dKode,
+        dNom,
+        kKode,
+        kNama: kAkun ? kAkun.nama : kKode,
+        kNom,
+        posted: false
       });
 
-      return {
-        slips,
-        daftarNama,
-        lastSentAt: `${tanggalKirim} ${waktuKirim}`
+      e.target.reset();
+      document.getElementById("jTanggal").valueAsDate = new Date();
+      document.getElementById("boxPreviewJurnal").innerHTML = "";
+      simpanState();
+    }
+
+    function isiFormBukti() {
+      const idx = Number(document.getElementById("pilihItemBukti").value);
+      if (state.jurnal[idx]) {
+        document.getElementById("inputBuktiBaru").value = state.jurnal[idx].bukti;
+      }
+    }
+
+    function simpanGantiBukti() {
+      const idx = Number(document.getElementById("pilihItemBukti").value);
+      const baru = document.getElementById("inputBuktiBaru").value.trim();
+      const box = document.getElementById("hasilGantiBukti");
+      if (!state.jurnal[idx] || !baru) {
+        box.innerHTML = `<div class="status-box err">Pilih transaksi dan isi nomor bukti baru.</div>`;
+        return;
+      }
+      state.jurnal[idx].bukti = baru;
+      simpanState();
+      box.innerHTML = `<div class="status-box ok">Nomor bukti item #${idx + 1} diperbarui menjadi <strong>${baru}</strong>.</div>`;
+    }
+
+    function simpanAkun() {
+      const kode = document.getElementById("tKode").value.trim();
+      const nama = document.getElementById("tNama").value.trim();
+      const kelompok = document.getElementById("tKelompok").value.trim() || "Umum";
+      const sn = document.getElementById("tSN").value;
+      const saldo = Number(document.getElementById("tSaldo").value || 0);
+      const box = document.getElementById("hasilTabrek");
+
+      if (!kode || !nama) {
+        box.innerHTML = `<div class="status-box err">Kode Rekening dan Nama Rekening wajib diisi.</div>`;
+        return;
+      }
+
+      const idx = state.coa.findIndex(x => x.kode === kode);
+      if (idx >= 0) {
+        state.coa[idx] = { kode, nama, kelompok, sn, saldo };
+        box.innerHTML = `<div class="status-box ok">Rekening <strong>${kode} — ${nama}</strong> berhasil diperbarui.</div>`;
+      } else {
+        state.coa.push({ kode, nama, kelompok, sn, saldo });
+        box.innerHTML = `<div class="status-box ok">Rekening baru <strong>${kode} — ${nama}</strong> berhasil ditambahkan.</div>`;
+      }
+      simpanState();
+    }
+
+    function reindexTabrek() {
+      state.coa.sort((a, b) => a.kode.localeCompare(b.kode, undefined, { numeric: true }));
+      simpanState();
+      document.getElementById("hasilTabrek").innerHTML =
+        `<div class="status-box ok">Tabel Rekening berhasil di-reindex berdasarkan kode rekening.</div>`;
+    }
+
+    function isiSaldoAwalInput() {
+      const kode = document.getElementById("saKode").value;
+      const ak = state.coa.find(x => x.kode === kode);
+      if (ak) document.getElementById("saNilai").value = ak.saldo;
+    }
+
+    function simpanSaldoAwal() {
+      const kode = document.getElementById("saKode").value;
+      const nilai = Number(document.getElementById("saNilai").value || 0);
+      const ak = state.coa.find(x => x.kode === kode);
+      if (!ak) return;
+      ak.saldo = nilai;
+      simpanState();
+      document.getElementById("hasilSaldoAwal").innerHTML =
+        `<div class="status-box ok">Saldo awal <strong>${ak.kode} — ${ak.nama}</strong> diset ke <strong>${fmt(nilai)}</strong>.</div>`;
+    }
+
+    function importCoaJSON(e) {
+      const file = e.target.files[0];
+      const box = document.getElementById("hasilImportCoa");
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const list = Array.isArray(parsed) ? parsed : parsed.coa;
+          if (!Array.isArray(list)) throw new Error("Format JSON tidak sesuai.");
+          list.forEach(item => {
+            if (!item.kode || !item.nama) return;
+            const idx = state.coa.findIndex(x => x.kode === String(item.kode));
+            const row = {
+              kode: String(item.kode),
+              nama: String(item.nama),
+              kelompok: String(item.kelompok || "Umum"),
+              sn: item.sn === "Kredit" ? "Kredit" : "Debit",
+              saldo: Number(item.saldo || 0)
+            };
+            if (idx >= 0) state.coa[idx] = row;
+            else state.coa.push(row);
+          });
+          simpanState();
+          box.innerHTML = `<div class="status-box ok">Berhasil mengimpor ${list.length} rekening.</div>`;
+        } catch (err) {
+          box.innerHTML = `<div class="status-box err">Gagal impor: ${err.message}</div>`;
+        }
       };
+      reader.readAsText(file);
     }
 
-    async function kirimSlipKePortal() {
-      const sekarang = new Date();
-      const tanggalKirim = sekarang.toLocaleDateString("id-ID", {
-        day: "2-digit",
-        month: "long",
-        year: "numeric"
-      });
-      const waktuKirim = sekarang.toLocaleTimeString("id-ID", {
-        hour: "2-digit",
-        minute: "2-digit"
-      });
-      const bulanDipilih = document.getElementById("pilihBulanSlip")?.value || "JANUARI";
-
-      const payload = bangunPayloadPortal(tanggalKirim, waktuKirim, bulanDipilih);
-      localStorage.setItem(PORTAL_SLIPS_KEY, JSON.stringify(payload.slips));
-
-      try {
-        const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Master-Key": JSONBIN_API_KEY
-          },
-          body: JSON.stringify(payload)
-        });
-
-        const teksRespon = await res.text();
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}: ${teksRespon}`);
-        }
-        alert(`Slip gaji & daftar karyawan (${payload.daftarNama.join(", ")}) berhasil dikirim ke Portal!`);
-      } catch (err) {
-        console.error(err);
-        alert(`Tersimpan lokal, namun gagal kirim ke JSONBin.\nDetail: ${err.message}`);
-      }
-    }
-
-    async function hapusSlipDariPortal() {
-      const raw = dataKaryawan.find(item => item.id === selectedSlipId) || dataKaryawan[0];
-      if (!raw) return;
-
-      const namaKey = String(raw.nama || "").trim().toUpperCase();
-      if (!namaKey) return;
-
-      const yakin = confirm(`Hapus slip gaji "${namaKey}" dari Portal Slip Gaji?`);
-      if (!yakin) return;
-
-      const sekarang = new Date();
-      const tanggalKirim = sekarang.toLocaleDateString("id-ID", {
-        day: "2-digit",
-        month: "long",
-        year: "numeric"
-      });
-      const waktuKirim = sekarang.toLocaleTimeString("id-ID", {
-        hour: "2-digit",
-        minute: "2-digit"
-      });
-      const bulanDipilih = document.getElementById("pilihBulanSlip")?.value || "JANUARI";
-
-      const payload = bangunPayloadPortal(tanggalKirim, waktuKirim, bulanDipilih);
-      delete payload.slips[namaKey];
-      payload.daftarNama = payload.daftarNama.filter(n => n !== namaKey);
-
-      localStorage.setItem(PORTAL_SLIPS_KEY, JSON.stringify(payload.slips));
-
-      try {
-        const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Master-Key": JSONBIN_API_KEY
-          },
-          body: JSON.stringify(payload)
-        });
-
-        const teksRespon = await res.text();
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}: ${teksRespon}`);
-        }
-        alert(`Slip gaji "${namaKey}" berhasil dihapus dari Portal!`);
-      } catch (err) {
-        console.error(err);
-        alert(`Terhapus di penyimpanan lokal, namun gagal memperbarui JSONBin.\nDetail: ${err.message}`);
-      }
-    }
-
-    const GOOGLE_SHEET_ID = "1lD4vNXLvwC9V71M1-oUiTuacTbvi4jiPeBrSaiSj-T8";
-    const GOOGLE_SHEET_URL = "https://docs.google.com/spreadsheets/d/1lD4vNXLvwC9V71M1-oUiTuacTbvi4jiPeBrSaiSj-T8/edit?usp=sharing";
-    const GOOGLE_SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby2bEM8_PLrUnRkf8TkQqy2xhRHNooWcg2F2NsWDU9UHRk6nacWBecXxjtFs5dQh-bmcA/exec";
-
-    async function simpanKeGoogleSheet() {
-      if (!GOOGLE_SHEET_WEB_APP_URL || GOOGLE_SHEET_WEB_APP_URL.startsWith("GANTI_")) {
-        alert("URL Web App Google Apps Script belum diisi.");
+    function prosesPostingGL() {
+      const belum = state.jurnal.filter(j => !j.posted);
+      const box = document.getElementById("hasilPosting");
+      if (!belum.length) {
+        box.innerHTML = `<div class="status-box ok">Tidak ada jurnal DRAFT yang perlu diposting ke General Ledger.</div>`;
         return;
       }
 
-      try {
-        const res = await fetch(GOOGLE_SHEET_WEB_APP_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ spreadsheetId: GOOGLE_SHEET_ID, data: dataKaryawan })
-        });
-        const hasil = await res.json();
-        if (!hasil.ok) throw new Error(hasil.error || "Gagal menyimpan");
-        alert(`Berhasil menyimpan ${hasil.count} baris data ke Google Sheets!`);
-      } catch (err) {
-        console.error(err);
-        alert(`Gagal menyimpan ke Google Sheets: ${err.message}`);
+      belum.forEach(j => {
+        const akD = state.coa.find(a => a.kode === j.dKode);
+        const akK = state.coa.find(a => a.kode === j.kKode);
+        if (akD) akD.saldo += (akD.sn === "Debit" ? j.dNom : -j.dNom);
+        if (akK) akK.saldo += (akK.sn === "Kredit" ? j.kNom : -j.kNom);
+        j.posted = true;
+      });
+
+      simpanState();
+      document.getElementById("hasilPosting").innerHTML =
+        `<div class="status-box ok">Posting GL selesai: ${belum.length} transaksi jurnal dipindahkan ke saldo rekening.</div>`;
+    }
+
+    function cekArusKas() {
+      const kasMasuk = state.jurnal
+        .filter(j => j.dKode === "101" || j.dNama.toLowerCase().includes("kas"))
+        .reduce((s, j) => s + Number(j.dNom), 0);
+      const kasKeluar = state.jurnal
+        .filter(j => j.kKode === "101" || j.kNama.toLowerCase().includes("kas"))
+        .reduce((s, j) => s + Number(j.kNom), 0);
+      document.getElementById("hasilPosting").innerHTML = `
+        <div class="status-box info-box">
+          Ringkasan Arus Kas (dari Jurnal): Kas Masuk ${fmt(kasMasuk)} | Kas Keluar ${fmt(kasKeluar)} | Selisih Bersih ${fmt(kasMasuk - kasKeluar)}
+        </div>`;
+    }
+
+    function hitungSemua() {
+      prosesPostingGL();
+      cekBalanceUtility();
+    }
+
+    function cekBalanceUtility() {
+      const totD = state.coa.filter(a => a.sn === "Debit").reduce((s, a) => s + Number(a.saldo), 0);
+      const totK = state.coa.filter(a => a.sn === "Kredit").reduce((s, a) => s + Number(a.saldo), 0);
+      const selisih = totD - totK;
+      const html = `
+        <div class="status-box ${selisih === 0 ? "ok" : "err"}">
+          Total Debet: ${fmt(totD)} | Total Kredit: ${fmt(totK)} | Selisih: ${fmt(selisih)}
+        </div>`;
+      document.getElementById("hasilUtility").innerHTML = html;
+      return selisih;
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `backup-akuntansi-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetSemuaData() {
+      if (confirm("Kembalikan semua data ke pengaturan dan saldo awal?")) {
+        state = structuredClone(dataDefault);
+        selectedSlipId = state.karyawan[0].id;
+        simpanState();
       }
     }
 
-    async function muatDariGoogleSheet() {
-      if (!GOOGLE_SHEET_WEB_APP_URL || GOOGLE_SHEET_WEB_APP_URL.startsWith("GANTI_")) {
-        alert("URL Web App Google Apps Script belum diisi.");
-        return;
-      }
+    function simpanSetup() {
+      state.setup.namaUsaha = document.getElementById("sNamaUsaha").value.trim() || dataDefault.setup.namaUsaha;
+      state.setup.periode = document.getElementById("sPeriode").value.trim() || dataDefault.setup.periode;
+      state.setup.mataUang = document.getElementById("sMataUang").value.trim() || "Rp";
+      state.setup.username = document.getElementById("sUsername").value.trim() || dataDefault.setup.username;
+      state.setup.jabatan = document.getElementById("sJabatan").value.trim() || dataDefault.setup.jabatan;
+      simpanState();
+      document.getElementById("hasilSetup").innerHTML = `<div class="status-box ok">Pengaturan berhasil disimpan.</div>`;
+    }
 
-      try {
-        const res = await fetch(`${GOOGLE_SHEET_WEB_APP_URL}?spreadsheetId=${encodeURIComponent(GOOGLE_SHEET_ID)}`);
-        const hasil = await res.json();
-        if (hasil.ok && Array.isArray(hasil.data) && hasil.data.length > 0) {
-          dataKaryawan = hasil.data.map((item) => ({
-            ...item,
-            tunjanganBulanan: buatTunjanganBulanan(
-              BULAN_KEYS.map((b) => Number(item.tunjanganBulanan?.[b]) || 0)
-            )
-          }));
-          selectedSlipId = dataKaryawan[0].id;
-          renderSemua();
-          alert(`Berhasil memuat ${dataKaryawan.length} baris data dari Google Sheets!`);
-        } else {
-          alert("Belum ada data tersimpan di Google Sheets.");
-        }
-      } catch (err) {
-        console.error("Gagal memuat dari Google Sheets:", err);
-        alert(`Gagal memuat dari Google Sheets: ${err.message}`);
-      }
+    function filterTanggal(itemTgl, dari, sampai) {
+      if (dari && itemTgl < dari) return false;
+      if (sampai && itemTgl > sampai) return false;
+      return true;
+    }
+
+    function renderBukuJurnal() {
+      const dari = document.getElementById("bjTglDari").value;
+      const sampai = document.getElementById("bjTglSampai").value;
+      const rows = state.jurnal
+        .map((j, i) => ({ ...j, no: i + 1 }))
+        .filter(j => filterTanggal(j.tanggal, dari, sampai));
+
+      document.getElementById("tabelBukuJurnal").innerHTML = rows.map(j => `
+        <tr>
+          <td>${j.no}</td>
+          <td>${j.bukti}</td>
+          <td>${j.tanggal}</td>
+          <td>${j.ket}</td>
+          <td>${j.dKode} ${j.dNama}</td>
+          <td>${j.kKode} ${j.kNama}</td>
+          <td class="num">${fmt(j.dNom)}</td>
+          <td class="center"><span class="badge ${j.posted ? "badge-posted" : "badge-draft"}">${j.posted ? "POSTED" : "DRAFT"}</span></td>
+        </tr>
+      `).join("") || `<tr><td colspan="8" class="center">Tidak ada data jurnal pada rentang tanggal ini.</td></tr>`;
+    }
+
+    function renderBukuPembantu() {
+      const dari = document.getElementById("bpTglDari").value;
+      const sampai = document.getElementById("bpTglSampai").value;
+      const rek = document.getElementById("bpRekening").value;
+      const rows = state.jurnal.filter(j => filterTanggal(j.tanggal, dari, sampai) && (j.dKode === rek || j.kKode === rek));
+
+      document.getElementById("tabelBukuPembantu").innerHTML = rows.map(j => `
+        <tr>
+          <td>${j.tanggal}</td>
+          <td>${j.bukti}</td>
+          <td>${j.ket}</td>
+          <td class="num">${j.dKode === rek ? fmt(j.dNom) : "-"}</td>
+          <td class="num">${j.kKode === rek ? fmt(j.kNom) : "-"}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" class="center">Belum ada mutasi pada rekening ini.</td></tr>`;
+    }
+
+    function renderBukuKasBank() {
+      const dari = document.getElementById("kbTglDari").value;
+      const sampai = document.getElementById("kbTglSampai").value;
+      const rek = document.getElementById("kbRekening").value;
+      const rows = state.jurnal.filter(j => filterTanggal(j.tanggal, dari, sampai) && (j.dKode === rek || j.kKode === rek));
+
+      document.getElementById("tabelBukuKasBank").innerHTML = rows.map(j => `
+        <tr>
+          <td>${j.tanggal}</td>
+          <td>${j.bukti}</td>
+          <td>${j.ket}</td>
+          <td class="num">${j.dKode === rek ? fmt(j.dNom) : "-"}</td>
+          <td class="num">${j.kKode === rek ? fmt(j.kNom) : "-"}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" class="center">Belum ada mutasi kas/bank pada filter ini.</td></tr>`;
     }
 
     function renderSemua() {
-      renderDaftarTable();
-      renderTabelTunjanganBulanan(false);
-      renderHitungTable();
-      renderSlipDropdownAndPaper();
+      document.getElementById("infoUsaha").innerHTML =
+        `USERNAME: ${state.setup.username}<br>${state.setup.namaUsaha} • ${state.setup.periode}`;
+      document.getElementById("metaUser").textContent = state.setup.username;
+      document.getElementById("metaJabatan").textContent = state.setup.jabatan;
+      document.getElementById("judulReport").textContent = `${state.setup.namaUsaha} — Periode ${state.setup.periode}`;
+
+      document.getElementById("sNamaUsaha").value = state.setup.namaUsaha;
+      document.getElementById("sPeriode").value = state.setup.periode;
+      document.getElementById("sMataUang").value = state.setup.mataUang;
+      document.getElementById("sUsername").value = state.setup.username;
+      document.getElementById("sJabatan").value = state.setup.jabatan;
+
+      renderSelectAkun();
+
+      // Render Jurnal
+      document.getElementById("tabelJurnal").innerHTML = state.jurnal.map((j, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${j.bukti}</td>
+          <td>${j.tanggal}</td>
+          <td>${j.ket}</td>
+          <td>${j.dKode} ${j.dNama}</td>
+          <td>${j.kKode} ${j.kNama}</td>
+          <td class="num">${fmt(j.dNom)}</td>
+          <td class="center"><span class="badge ${j.posted ? "badge-posted" : "badge-draft"}">${j.posted ? "POSTED" : "DRAFT"}</span></td>
+        </tr>
+      `).join("") || `<tr><td colspan="8" class="center">Belum ada transaksi jurnal.</td></tr>`;
+
+      // Pilihan Ganti No. Bukti
+      const selBukti = document.getElementById("pilihItemBukti");
+      selBukti.innerHTML = state.jurnal.length
+        ? state.jurnal.map((j, i) => `<option value="${i}">ITM ${i + 1} — ${j.bukti} (${j.ket})</option>`).join("")
+        : `<option value="">Belum ada jurnal</option>`;
+      if (state.jurnal.length && !document.getElementById("inputBuktiBaru").value) {
+        document.getElementById("inputBuktiBaru").value = state.jurnal[0].bukti;
+      }
+
+      // Render Tabrek & Daftar Saldo
+      const sortedCoa = [...state.coa].sort((a, b) => a.kode.localeCompare(b.kode, undefined, { numeric: true }));
+      const coaRows = sortedCoa.map(a => `
+        <tr>
+          <td>${a.kode}</td>
+          <td>${a.nama}</td>
+          <td>${a.kelompok}</td>
+          <td class="center">${a.sn}</td>
+          <td class="num">${fmt(a.saldo)}</td>
+        </tr>
+      `).join("");
+      document.getElementById("tabelTabrek").innerHTML = coaRows;
+      document.getElementById("tabelDaftarSaldo").innerHTML = coaRows;
+
+      if (!document.getElementById("saNilai").value && sortedCoa[0]) {
+        document.getElementById("saNilai").value = sortedCoa[0].saldo;
+      }
+
+      // Info Posting
+      const jmlDraft = state.jurnal.filter(j => !j.posted).length;
+      document.getElementById("infoPosting").textContent =
+        `Jumlah jurnal berstatus DRAFT siap diposting: ${jmlDraft} transaksi.`;
+
+      // Render Report (Neraca Saldo)
+      let totD = 0, totK = 0;
+      const rowsReport = sortedCoa.map(a => {
+        const dVal = a.sn === "Debit" ? Number(a.saldo) : 0;
+        const kVal = a.sn === "Kredit" ? Number(a.saldo) : 0;
+        totD += dVal;
+        totK += kVal;
+        return `
+          <tr>
+            <td>${a.kode}</td>
+            <td>${a.nama}</td>
+            <td class="num">${dVal ? fmt(dVal) : ""}</td>
+            <td class="num">${kVal ? fmt(kVal) : ""}</td>
+          </tr>`;
+      }).join("");
+
+      document.getElementById("tabelReport").innerHTML = rowsReport + `
+        <tr>
+          <td colspan="2"><strong>TOTAL</strong></td>
+          <td class="num"><strong>${fmt(totD)}</strong></td>
+          <td class="num"><strong>${fmt(totK)}</strong></td>
+        </tr>`;
+
+      const sel = totD - totK;
+      const stBox = document.getElementById("statusBalance");
+      stBox.className = `status-box ${sel === 0 ? "ok" : "err"}`;
+      stBox.textContent = sel === 0
+        ? `BALANCE (Seimbang: ${fmt(totD)})`
+        : `TIDAK BALANCE (Selisih: ${fmt(sel)})`;
+
+      renderBukuJurnal();
+      renderBukuPembantu();
+      renderBukuKasBank();
+      renderSlipGaji();
     }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "F2") {
+        e.preventDefault();
+        const buktiInput = document.getElementById("inputBuktiBaru");
+        if (!document.getElementById("sub-jurnal-bukti").classList.contains("hidden")) {
+          buktiInput.focus();
+        } else {
+          bukaMenu("tabrek", document.querySelectorAll(".menu-btn")[1]);
+        }
+      } else if (e.key === "F3") {
+        e.preventDefault();
+        bukaMenu("jurnal", document.querySelectorAll(".menu-btn")[0]);
+      }
+    });
+
+    document.getElementById("jTanggal").valueAsDate = new Date();
+    renderSemua();
   </script>
 </body>
 </html>
