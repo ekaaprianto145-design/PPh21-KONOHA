@@ -1080,6 +1080,7 @@
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwf5sY-cE9i1QIYTFQZj_C64BHmoP4pP1dSyJD8ijUauKC19fHueZj5DH6BLgCrdd7uSA/exec";
     const LOCAL_KARYAWAN_KEY = "konoha_pph21_karyawan_v1";
     const LOCAL_SCRIPT_URL_KEY = "konoha_apps_script_url";
+    const LOCAL_SANDI_KEY = "konoha_pph21_sandi";
 
     const BULAN_KEYS = [
       "januari", "februari", "maret", "april", "mei", "juni",
@@ -1110,19 +1111,54 @@
     const BATAS_UPAH_JP_JAN_FEB = 10547400;
     const BATAS_UPAH_JP_MAR_ONWARD = 11086300;
 
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function bacaStorage(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function tulisStorage(key, value) {
+      try {
+        localStorage.setItem(key, value);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function hapusStorage(key) {
+      try {
+        localStorage.removeItem(key);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
     function getBatasUpahJpByBulan(labelBulan) {
       const idx = BULAN_OPTIONS.indexOf(String(labelBulan || "JANUARI").toUpperCase());
       return idx >= 2 ? BATAS_UPAH_JP_MAR_ONWARD : BATAS_UPAH_JP_JAN_FEB;
     }
 
     function ambilSandiAktif() {
-      return localStorage.getItem("konoha_pph21_sandi") || SANDI_DEFAULT;
+      return bacaStorage(LOCAL_SANDI_KEY) || SANDI_DEFAULT;
     }
 
     function gantiSandi() {
       const sandiBaru = prompt("Masukkan sandi baru:");
       if (sandiBaru && sandiBaru.trim().length > 0) {
-        localStorage.setItem("konoha_pph21_sandi", sandiBaru.trim());
+        tulisStorage(LOCAL_SANDI_KEY, sandiBaru.trim());
         alert("Sandi berhasil diperbarui!");
       }
     }
@@ -1423,7 +1459,7 @@
 
     (function loadCachedKaryawanOnInit() {
       try {
-        const cached = localStorage.getItem(LOCAL_KARYAWAN_KEY);
+        const cached = bacaStorage(LOCAL_KARYAWAN_KEY);
         if (!cached) return;
         const parsed = JSON.parse(cached);
         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -1439,17 +1475,13 @@
     let sudahSinkronAwalSheet = false;
 
     function simpanCacheLokalKaryawan() {
-      try {
-        localStorage.setItem(LOCAL_KARYAWAN_KEY, JSON.stringify(dataKaryawan));
-      } catch (err) {
-        console.warn("Gagal menyimpan cache lokal karyawan:", err);
-      }
+      tulisStorage(LOCAL_KARYAWAN_KEY, JSON.stringify(dataKaryawan));
     }
 
     function getAppsScriptUrl() {
       const fromConst = String(APPS_SCRIPT_URL || "").trim();
       if (fromConst) return fromConst;
-      return String(localStorage.getItem(LOCAL_SCRIPT_URL_KEY) || "").trim();
+      return String(bacaStorage(LOCAL_SCRIPT_URL_KEY) || "").trim();
     }
 
     function aturUrlAppsScript() {
@@ -1462,8 +1494,8 @@
 
       const bersih = inputUrl.trim();
       if (!bersih) {
-        localStorage.removeItem(LOCAL_SCRIPT_URL_KEY);
-        alert("URL Web App Google Apps Script dikosongkan.");
+        hapusStorage(LOCAL_SCRIPT_URL_KEY);
+        alert("URL Web App Google Apps Script di penyimpanan lokal dikosongkan.");
         return;
       }
 
@@ -1472,7 +1504,7 @@
         return;
       }
 
-      localStorage.setItem(LOCAL_SCRIPT_URL_KEY, bersih);
+      tulisStorage(LOCAL_SCRIPT_URL_KEY, bersih);
       sudahSinkronAwalSheet = false;
       alert("✅ URL Web App Google Apps Script tersimpan! Klik '🔄 Muat dari Sheet' untuk menarik data.");
     }
@@ -1483,7 +1515,7 @@
         const inputUrl = prompt("Masukkan URL Web App Google Apps Script (akhiran /exec):");
         if (inputUrl && inputUrl.trim().startsWith("https://")) {
           url = inputUrl.trim();
-          localStorage.setItem(LOCAL_SCRIPT_URL_KEY, url);
+          tulisStorage(LOCAL_SCRIPT_URL_KEY, url);
         }
       }
       return url;
@@ -1645,7 +1677,7 @@
     }
 
     function parseAngka(val) {
-      const cleaned = String(val).replace(/[^\d-]/g, "");
+      const cleaned = String(val ?? "").replace(/\D/g, "");
       return Math.max(0, parseInt(cleaned, 10) || 0);
     }
 
@@ -1867,7 +1899,7 @@
       if (!item) return;
 
       if (field === "nama") {
-        item.nama = rawValue.toUpperCase();
+        item.nama = String(rawValue ?? "").toUpperCase();
         simpanCacheLokalKaryawan();
         renderHitungTable();
         renderSlipDropdownAndPaper();
@@ -1876,7 +1908,7 @@
       }
 
       if (field === "jabatan") {
-        item.jabatan = rawValue;
+        item.jabatan = String(rawValue ?? "");
         simpanCacheLokalKaryawan();
         renderHitungTable();
         renderSlipGaji();
@@ -2002,11 +2034,11 @@
           <tr>
             <td>${idx + 1}</td>
             <td>
-              <input type="text" class="inline-input" value="${k.nama}"
+              <input type="text" class="inline-input" value="${escapeHtml(k.nama)}"
                 oninput="updateField(${k.id}, 'nama', this.value)" />
             </td>
             <td>
-              <input type="text" class="inline-input" value="${k.jabatan || "staff"}"
+              <input type="text" class="inline-input" value="${escapeHtml(k.jabatan || "staff")}"
                 oninput="updateField(${k.id}, 'jabatan', this.value)" />
             </td>
             <td>
@@ -2026,12 +2058,12 @@
                 onchange="updateField(${k.id}, 'bulan', this.value)" />
             </td>
             <td>
-              <input type="number" class="inline-input num" value="${k.gapok}"
+              <input type="number" min="0" class="inline-input num" value="${k.gapok}"
                 onchange="updateField(${k.id}, 'gapok', this.value)" />
             </td>
             <td class="num" id="daftar-total-tunjangan-${k.id}"><strong>${formatRupiah(totalTunj)}</strong></td>
             <td>
-              <input type="number" class="inline-input num" value="${k.thr}"
+              <input type="number" min="0" class="inline-input num" value="${k.thr}"
                 onchange="updateField(${k.id}, 'thr', this.value)" />
             </td>
             <td>
@@ -2083,7 +2115,7 @@
         return `
           <tr>
             <td>
-              <input type="text" id="tunj-nama-${k.id}" class="tunjangan-cell-input nama-col" value="${k.nama}"
+              <input type="text" id="tunj-nama-${k.id}" class="tunjangan-cell-input nama-col" value="${escapeHtml(k.nama)}"
                 oninput="updateField(${k.id}, 'nama', this.value)" />
             </td>
             ${cellsBulan}
@@ -2155,8 +2187,8 @@
         return `
           <tr>
             <td>${idx + 1}</td>
-            <td><strong>${k.nama}</strong></td>
-            <td>${k.jabatan || "staff"}</td>
+            <td><strong>${escapeHtml(k.nama)}</strong></td>
+            <td>${escapeHtml(k.jabatan || "staff")}</td>
             <td>${k.status}</td>
             <td class="num">${formatRupiah(k.ptkp)}</td>
             <td><span style="color:var(--naruto-gold); font-weight:700;">${k.ter}</span></td>
@@ -2214,7 +2246,7 @@
     function renderSlipDropdownAndPaper() {
       const sel = document.getElementById("pilihKaryawanSlip");
       sel.innerHTML = dataKaryawan.map(k =>
-        `<option value="${k.id}" ${k.id === selectedSlipId ? "selected" : ""}>${k.nama} (${k.status} • ${k.ter})</option>`
+        `<option value="${k.id}" ${k.id === selectedSlipId ? "selected" : ""}>${escapeHtml(k.nama)} (${k.status} • ${k.ter})</option>`
       ).join("");
 
       renderSlipGaji();
@@ -2245,6 +2277,8 @@
 
       const k = hitungItem(raw, namaBulan);
       const is12Bulan = modeSlip === "12bulan";
+      const namaAman = escapeHtml(k.nama);
+      const jabatanAman = escapeHtml(k.jabatan || "helper office");
 
       if (!is12Bulan) {
         document.getElementById("slipPaper").innerHTML = `
@@ -2257,12 +2291,12 @@
             <tr>
               <td>Nama</td>
               <td>:</td>
-              <td><strong>${k.nama}</strong></td>
+              <td><strong>${namaAman}</strong></td>
             </tr>
             <tr>
               <td>Jabatan</td>
               <td>:</td>
-              <td>${k.jabatan || "helper office"}</td>
+              <td>${jabatanAman}</td>
             </tr>
             <tr>
               <td>Status</td>
@@ -2383,7 +2417,7 @@
             </div>
             <div style="text-align:right;">
               <div>Penerima,</div>
-              <div style="margin-top:34px; font-weight:700;">${k.nama}</div>
+              <div style="margin-top:34px; font-weight:700;">${namaAman}</div>
             </div>
           </div>
         `;
@@ -2401,13 +2435,13 @@
           <tr>
             <td>Nama</td>
             <td>:</td>
-            <td><strong>${k.nama}</strong></td>
+            <td><strong>${namaAman}</strong></td>
             <td style="text-align:right;">Periode: <strong>12 Bulan / Setahun</strong></td>
           </tr>
           <tr>
             <td>Jabatan</td>
             <td>:</td>
-            <td>${k.jabatan || "helper office"}</td>
+            <td>${jabatanAman}</td>
             <td style="text-align:right;">PTKP (${k.status}): <strong>${formatRupiah(k.ptkp)}</strong></td>
           </tr>
           <tr>
@@ -2514,7 +2548,7 @@
           </div>
           <div style="text-align:right;">
             <div>Penerima,</div>
-            <div style="margin-top:34px; font-weight:700;">${k.nama}</div>
+            <div style="margin-top:34px; font-weight:700;">${namaAman}</div>
           </div>
         </div>
       `;
@@ -2611,7 +2645,7 @@
       const bulanDipilih = document.getElementById("pilihBulanSlip")?.value || "JANUARI";
 
       const payload = bangunPayloadPortal(tanggalKirim, waktuKirim, bulanDipilih);
-      localStorage.setItem(PORTAL_SLIPS_KEY, JSON.stringify(payload.slips));
+      tulisStorage(PORTAL_SLIPS_KEY, JSON.stringify(payload.slips));
 
       try {
         const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
@@ -2660,7 +2694,7 @@
       delete payload.slips[namaKey];
       payload.daftarNama = payload.daftarNama.filter(n => n !== namaKey);
 
-      localStorage.setItem(PORTAL_SLIPS_KEY, JSON.stringify(payload.slips));
+      tulisStorage(PORTAL_SLIPS_KEY, JSON.stringify(payload.slips));
 
       try {
         const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
