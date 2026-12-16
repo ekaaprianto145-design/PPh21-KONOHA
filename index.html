@@ -625,7 +625,7 @@
           </div>
           <div class="menu-tile" onclick="pindahHalaman('slip')">
             <h3>🧾 3. Slip Gaji Bulanan & 12 Bulan</h3>
-            <p>Tampilan slip gaji bulanan maupun 12 bulan/tahunan dengan pengurangan BPJS karyawan 1 bulan & rincian Take Home Pay.</p>
+            <p>Tampilan slip gaji bulanan maupun 12 bulan/tahunan dengan pengurangan BPJS karyawan & rincian Take Home Pay.</p>
           </div>
         </div>
       </section>
@@ -640,7 +640,7 @@
                 Perubahan <strong>Nama</strong>, <strong>Jabatan</strong>, <strong>Status PTKP</strong>, <strong>Golongan TER</strong>, <strong>Gaji Pokok</strong>, <strong>THR</strong>, <strong>Bulan THR</strong>, atau <strong>Tabel Tunjangan Bulanan</strong> otomatis tersinkron ke Perhitungan & Slip Gaji.
               </p>
             </div>
-            <div style="display:flex; gap:8px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn-success" onclick="tambahKaryawan()">+ Tambah Nama</button>
               <button type="button" class="btn-secondary" onclick="simpanKeGoogleSheet()">💾 Simpan ke Google Sheet</button>
               <button type="button" class="btn-secondary" onclick="muatDariGoogleSheet()">🔄 Muat dari Sheet</button>
@@ -689,7 +689,7 @@
                   <tr>
                     <th>NAMA</th>
                     <th>JANUARI</th>
-                    <th>FEBUARI</th>
+                    <th>FEBRUARI</th>
                     <th>MARET</th>
                     <th>APRIL</th>
                     <th>MEI</th>
@@ -717,7 +717,7 @@
             <div>
               <h2 style="color: var(--naruto-gold);">📊 Tabel Perhitungan PPh 21 Bulanan & 12 Bulan (Setahun)</h2>
               <p style="color: var(--text-muted); font-size:0.88rem;">
-                Take Home Pay bulanan & 12 bulan sudah mengurangkan potongan BPJS Karyawan 1 bulan (Kes 1% + JHT 2% + JP 1%). Pendapatan pokok + BPJS PT (Kes 4%, JHT 3,7%, JP 2%) disetahunkan sebagai dasar Biaya Jabatan (5%, maks. Rp6.000.000).
+                BPJS Kesehatan dibatasi upah maks. Rp12.000.000 (Kry 1% / PT 4%), JP dibatasi Rp10.547.400 (Jan–Feb) & Rp11.086.300 mulai Mar (Kry 1% / PT 2%), JHT tanpa batas (Kry 2% / PT 3,7%). Biaya Jabatan 5% dari bruto setahun (maks. Rp6.000.000).
               </p>
             </div>
             <div style="display:flex; gap:8px;">
@@ -745,7 +745,7 @@
                   <th class="num">PPh 21 (Bln)</th>
                   <th class="num">BPJS Kry (Bln)</th>
                   <th class="num">THP Bulanan</th>
-                  <th class="num">Pend. Pokok+BPJS PT (Thn)</th>
+                  <th class="num">Bruto Setahun</th>
                   <th class="num">Biaya Jabatan</th>
                   <th class="num">Neto Setahun</th>
                   <th class="num">PKP</th>
@@ -771,7 +771,7 @@
             <select id="pilihKaryawanSlip" style="max-width: 260px;" onchange="renderSlipGaji()"></select>
 
             <label for="pilihBulanSlip" style="font-weight:600;">Periode Bulan:</label>
-            <select id="pilihBulanSlip" style="max-width: 160px;" onchange="renderSlipGaji()">
+            <select id="pilihBulanSlip" style="max-width: 160px;" onchange="renderSemua()">
               <option value="JANUARI" selected>JANUARI</option>
               <option value="FEBRUARI">FEBRUARI</option>
               <option value="MARET">MARET</option>
@@ -953,6 +953,15 @@
       "NOVEMBER": "november",
       "DESEMBER": "desember"
     };
+
+    const BATAS_UPAH_BPJS_KES = 12000000;
+    const BATAS_UPAH_JP_JAN_FEB = 10547400;
+    const BATAS_UPAH_JP_MAR_ONWARD = 11086300;
+
+    function getBatasUpahJpByBulan(labelBulan) {
+      const idx = BULAN_OPTIONS.indexOf(String(labelBulan || "JANUARI").toUpperCase());
+      return idx >= 2 ? BATAS_UPAH_JP_MAR_ONWARD : BATAS_UPAH_JP_JAN_FEB;
+    }
 
     function ambilSandiAktif() {
       return localStorage.getItem("konoha_pph21_sandi") || SANDI_DEFAULT;
@@ -1301,69 +1310,107 @@
       return Math.round(pajak);
     }
 
+    function hitungBpjsBulan(upahTetap, labelBulan) {
+      const upah = Math.max(0, Number(upahTetap) || 0);
+      const dasarKes = Math.min(upah, BATAS_UPAH_BPJS_KES);
+      const dasarJht = upah;
+      const dasarJp = Math.min(upah, getBatasUpahJpByBulan(labelBulan));
+
+      const bpjsKesKry = Math.round(dasarKes * 0.01);
+      const jhtKry = Math.round(dasarJht * 0.02);
+      const jpKry = Math.round(dasarJp * 0.01);
+      const totalBpjsKry = bpjsKesKry + jhtKry + jpKry;
+
+      const bpjsKesPt = Math.round(dasarKes * 0.04);
+      const jhtPt = Math.round(dasarJht * 0.037);
+      const jpPt = Math.round(dasarJp * 0.02);
+      const totalBpjsPt = bpjsKesPt + jhtPt + jpPt;
+
+      return {
+        dasarKes,
+        dasarJht,
+        dasarJp,
+        bpjsKesKry,
+        jhtKry,
+        jpKry,
+        totalBpjsKry,
+        bpjsKesPt,
+        jhtPt,
+        jpPt,
+        totalBpjsPt
+      };
+    }
+
     function hitungItem(item, labelBulanAktif = "JANUARI") {
       const ptkp = PTKP_MAP[item.status] || 54000000;
       const blnSetahun = 12;
       const gapok = Number(item.gapok) || 0;
       const thrMaster = Number(item.thr) || 0;
 
-      // Dasar BPJS dibulatkan ke bawah per kelipatan Rp100.000
-      const dasarBpjs = Math.floor(gapok / 100000) * 100000;
+      // Hitung BPJS per bulan (Januari - Desember) sesuai batas upah berlaku
+      const bpjsPerBulan = BULAN_OPTIONS.map((lblBln, idx) => {
+        const bKey = BULAN_KEYS[idx];
+        const tunjBln = Number(item.tunjanganBulanan?.[bKey]) || 0;
+        const upahTetapBulan = gapok + tunjBln;
+        return hitungBpjsBulan(upahTetapBulan, lblBln);
+      });
 
-      // Potongan BPJS Karyawan (1 bulan)
-      const bpjsKesKryBln = Math.round(dasarBpjs * 0.01);
-      const jhtKryBln = Math.round(dasarBpjs * 0.02);
-      const jpKryBln = Math.round(dasarBpjs * 0.01);
-      const totalBpjsKryBln = bpjsKesKryBln + jhtKryBln + jpKryBln;
-
-      // Iuran BPJS Perusahaan (1 bulan)
-      const bpjsKesPtBln = Math.round(dasarBpjs * 0.04);
-      const jhtPtBln = Math.round(dasarBpjs * 0.037);
-      const jpPtBln = Math.round(dasarBpjs * 0.02);
-      const totalBpjsPtBln = bpjsKesPtBln + jhtPtBln + jpPtBln;
+      const bpjsAktif = hitungBpjsBulan(gapok + getTunjanganBulan(item, labelBulanAktif), labelBulanAktif);
 
       const totalTunjanganThn = getTotalTunjangan12Bulan(item);
       const tunjanganBlnDipilih = getTunjanganBulan(item, labelBulanAktif);
       const tunjanganDesember = Number(item.tunjanganBulanan?.desember) || 0;
-
       const thrBulanDipilih = getThrBulan(item, labelBulanAktif);
 
-      const brutoBulanan = gapok + thrBulanDipilih + tunjanganBlnDipilih;
+      // Penerimaan tunai/gaji/THR/tunjangan bulanan vs bruto pajak (termasuk BPJS Kes PT 4%)
+      const penerimaanTunaiBulanan = gapok + thrBulanDipilih + tunjanganBlnDipilih;
+      const brutoBulanan = penerimaanTunaiBulanan + bpjsAktif.bpjsKesPt;
+
       const tarifTer = cariTarifTER(item.ter, brutoBulanan);
       const pphBulanan = Math.round(brutoBulanan * tarifTer);
 
-      // Potongan bulanan mencakup PPh 21 + BPJS Karyawan 1 bulan
-      const totalPotonganBulanan = pphBulanan + totalBpjsKryBln;
-      const takeHomePayBulanan = Math.max(0, brutoBulanan - totalPotonganBulanan);
+      // Potongan karyawan bulanan = PPh 21 + BPJS Karyawan (Kes 1% + JHT 2% + JP 1%)
+      const totalPotonganBulanan = pphBulanan + bpjsAktif.totalBpjsKry;
+      const takeHomePayBulanan = Math.max(0, penerimaanTunaiBulanan - totalPotonganBulanan);
 
+      // PPh 21 masa Januari s.d. November dengan TER
       const pphJanNovList = BULAN_OPTIONS.slice(0, 11).map((labelBln, idx) => {
         const bKey = BULAN_KEYS[idx];
         const tunjBln = Number(item.tunjanganBulanan?.[bKey]) || 0;
         const thrBln = getThrBulan(item, labelBln);
-        const brutoBln = gapok + thrBln + tunjBln;
+        const bpjsBln = bpjsPerBulan[idx];
+        const brutoBln = gapok + thrBln + tunjBln + bpjsBln.bpjsKesPt;
         const rateBln = cariTarifTER(item.ter, brutoBln);
         return Math.round(brutoBln * rateBln);
       });
       const totalPphJanNov = pphJanNovList.reduce((acc, v) => acc + v, 0);
 
       const gapokSetahun = gapok * blnSetahun;
-      const bpjsKesPtSetahun = bpjsKesPtBln * blnSetahun;
-      const jhtPtSetahun = jhtPtBln * blnSetahun;
-      const jpPtSetahun = jpPtBln * blnSetahun;
+      const bpjsKesPtSetahun = bpjsPerBulan.reduce((acc, b) => acc + b.bpjsKesPt, 0);
+      const jhtPtSetahun = bpjsPerBulan.reduce((acc, b) => acc + b.jhtPt, 0);
+      const jpPtSetahun = bpjsPerBulan.reduce((acc, b) => acc + b.jpPt, 0);
 
-      const pendapatanPokokBpjsThn = gapokSetahun + bpjsKesPtSetahun + jhtPtSetahun + jpPtSetahun;
-      const totalPendapatanSetahun = pendapatanPokokBpjsThn + totalTunjanganThn + thrMaster;
+      // Bruto setahun mencakup gaji pokok 12 bln, tunjangan 12 bln, THR, dan BPJS Kesehatan PT 12 bln
+      const totalPendapatanSetahun = gapokSetahun + totalTunjanganThn + thrMaster + bpjsKesPtSetahun;
 
-      const biayaJab = Math.min(6000000, Math.round(pendapatanPokokBpjsThn * 0.05));
-      const netoThn = Math.max(0, pendapatanPokokBpjsThn - biayaJab);
+      // Biaya jabatan 5% dari penghasilan bruto setahun (maks. Rp6.000.000)
+      const biayaJab = Math.min(6000000, Math.round(totalPendapatanSetahun * 0.05));
+      const netoThn = Math.max(0, totalPendapatanSetahun - biayaJab);
       const pkp = Math.max(0, Math.floor((netoThn - ptkp) / 1000) * 1000);
       const pphSetahun = hitungTarifProgresif(pkp);
 
-      const selisihPphSetahunMinusJanNov = pphSetahun - totalPphJanNov;
-      const penerimaanDesember = gapok + thrMaster + tunjanganDesember;
+      // PPh 21 masa pajak terakhir / selisih setahun dikurangi Jan-Nov
+      const pphMasaTerakhir = pphSetahun - totalPphJanNov;
 
-      // Slip 12 bulan juga dikurangi BPJS karyawan 1 bulan (Kes 1% + JHT 2% + JP 1%)
-      const thp12Bulan = penerimaanDesember - selisihPphSetahunMinusJanNov - totalBpjsKryBln;
+      // Total BPJS karyawan sepanjang 12 bulan & total THP 12 bulan
+      const totalBpjsKry12Bulan = bpjsPerBulan.reduce((acc, b) => acc + b.totalBpjsKry, 0);
+      const totalPenerimaanTunai12Bulan = gapokSetahun + totalTunjanganThn + thrMaster;
+      const thp12Bulan = totalPenerimaanTunai12Bulan - pphSetahun - totalBpjsKry12Bulan;
+
+      // THP bulan Desember dengan rekonsiliasi PPh 21 masa Desember & BPJS karyawan Desember
+      const bpjsDesember = bpjsPerBulan[11];
+      const penerimaanDesember = gapok + getThrBulan(item, "DESEMBER") + tunjanganDesember;
+      const thpDesemberRekonsiliasi = penerimaanDesember - pphMasaTerakhir - bpjsDesember.totalBpjsKry;
 
       return {
         ...item,
@@ -1371,21 +1418,22 @@
         bln: blnSetahun,
         thrMaster,
         thrBulanDipilih,
-        bpjsKesKryBln,
-        jhtKryBln,
-        jpKryBln,
-        totalBpjsKryBln,
-        bpjsKesPtBln,
-        jhtPtBln,
-        jpPtBln,
+        bpjsKesKryBln: bpjsAktif.bpjsKesKry,
+        jhtKryBln: bpjsAktif.jhtKry,
+        jpKryBln: bpjsAktif.jpKry,
+        totalBpjsKryBln: bpjsAktif.totalBpjsKry,
+        bpjsKesPtBln: bpjsAktif.bpjsKesPt,
+        jhtPtBln: bpjsAktif.jhtPt,
+        jpPtBln: bpjsAktif.jpPt,
+        totalBpjsPtBln: bpjsAktif.totalBpjsPt,
         gapokSetahun,
         bpjsKesPtSetahun,
         jhtPtSetahun,
         jpPtSetahun,
-        totalBpjsPtBln,
         totalTunjanganThn,
         tunjanganBlnDipilih,
         tunjanganDesember,
+        penerimaanTunaiBulanan,
         brutoBulanan,
         tarifTer,
         pphBulanan,
@@ -1393,14 +1441,15 @@
         takeHomePayBulanan,
         pphJanNovList,
         totalPphJanNov,
-        pendapatanPokokBpjsThn,
         totalPendapatanSetahun,
         biayaJab,
         netoThn,
         pkp,
         pphSetahun,
-        selisihPphSetahunMinusJanNov,
+        selisihPphSetahunMinusJanNov: pphMasaTerakhir,
+        totalBpjsKry12Bulan,
         penerimaanDesember,
+        thpDesemberRekonsiliasi,
         thp12Bulan
       };
     }
@@ -1664,7 +1713,7 @@
             <td class="num">${formatRupiah(k.pphBulanan)}</td>
             <td class="num">${formatRupiah(k.totalBpjsKryBln)}</td>
             <td class="num"><strong>${formatRupiah(k.takeHomePayBulanan)}</strong></td>
-            <td class="num">${formatRupiah(k.pendapatanPokokBpjsThn)}</td>
+            <td class="num">${formatRupiah(k.totalPendapatanSetahun)}</td>
             <td class="num">${formatRupiah(k.biayaJab)}</td>
             <td class="num">${formatRupiah(k.netoThn)}</td>
             <td class="num">${formatRupiah(k.pkp)}</td>
@@ -1756,7 +1805,7 @@
                 <td style="border-left:none; text-align:right;">${formatNominalPolos(k.gapok)}</td>
               </tr>
               <tr>
-                <td>BPJS Kes (Kry 1% / PT 4%)</td>
+                <td>BPJS Kes (Kry 1% / PT 4%, maks Rp12 jt)</td>
                 <td style="border-right:none;">Rp</td>
                 <td style="border-left:none; text-align:right;">${formatNominalPolos(k.bpjsKesKryBln)}</td>
                 <td style="border-right:none;">Rp</td>
@@ -1770,7 +1819,7 @@
                 <td style="border-left:none; text-align:right;">${formatNominalPolos(k.jhtPtBln)}</td>
               </tr>
               <tr>
-                <td>JP (Kry 1% / PT 2%)</td>
+                <td>JP (Kry 1% / PT 2%, sesuai plafon bln)</td>
                 <td style="border-right:none;">Rp</td>
                 <td style="border-left:none; text-align:right;">${formatNominalPolos(k.jpKryBln)}</td>
                 <td style="border-right:none;">Rp</td>
@@ -1791,18 +1840,25 @@
                 <td style="border-left:none; text-align:right;">${formatNominalPolos(k.tunjanganBlnDipilih)}</td>
               </tr>
               <tr class="slip-highlight-row">
-                <td>PPh 21 (${k.ter} • ${formatPersen(k.tarifTer)})</td>
+                <td>PPh 21 (${k.ter} • ${formatPersen(k.tarifTer)} dari Bruto Pajak)</td>
                 <td style="border-right:none;">Rp</td>
                 <td style="border-left:none; text-align:right;">${formatNominalPolos(k.pphBulanan)}</td>
                 <td style="border-right:none;"></td>
                 <td style="border-left:none; text-align:right;"></td>
               </tr>
               <tr>
-                <td><strong>TOTAL BRUTO</strong></td>
+                <td><strong>BRUTO OBJEK PPh 21 (Termasuk BPJS Kes PT 4%)</strong></td>
                 <td style="border-right:none; font-weight:700;"></td>
                 <td style="border-left:none; text-align:right; font-weight:700;"></td>
                 <td style="border-right:none; font-weight:700;">Rp</td>
                 <td style="border-left:none; text-align:right; font-weight:700;">${formatNominalPolos(k.brutoBulanan)}</td>
+              </tr>
+              <tr>
+                <td><strong>PENERIMAAN TUNAI BULANAN (Gapok + Tunj + THR)</strong></td>
+                <td style="border-right:none; font-weight:700;"></td>
+                <td style="border-left:none; text-align:right; font-weight:700;"></td>
+                <td style="border-right:none; font-weight:700;">Rp</td>
+                <td style="border-left:none; text-align:right; font-weight:700;">${formatNominalPolos(k.penerimaanTunaiBulanan)}</td>
               </tr>
               <tr class="slip-highlight-row">
                 <td>TOTAL POTONGAN KARYAWAN (PPh 21 + BPJS Kry)</td>
@@ -1812,7 +1868,7 @@
                 <td style="border-left:none; text-align:right;"></td>
               </tr>
               <tr class="slip-total">
-                <td>TAKE HOME PAY (Bruto − PPh 21 − BPJS Karyawan)</td>
+                <td>TAKE HOME PAY (Penerimaan Tunai − PPh 21 − BPJS Kry)</td>
                 <td style="border-right:none;">Rp</td>
                 <td style="border-left:none; text-align:right;">${formatNominalPolos(k.takeHomePayBulanan)}</td>
                 <td style="border-right:none;"></td>
@@ -1875,42 +1931,27 @@
               <td style="border-left:none; text-align:right;">${formatNominalPolos(k.gapokSetahun)}</td>
             </tr>
             <tr>
-              <td>BPJS Kesehatan PT (4% × 12 Bln)</td>
-              <td style="border-right:none;">Rp</td>
-              <td style="border-left:none; text-align:right;">${formatNominalPolos(k.bpjsKesPtSetahun)}</td>
-            </tr>
-            <tr>
-              <td>JHT Perusahaan (3,7% × 12 Bln)</td>
-              <td style="border-right:none;">Rp</td>
-              <td style="border-left:none; text-align:right;">${formatNominalPolos(k.jhtPtSetahun)}</td>
-            </tr>
-            <tr>
-              <td>JP Perusahaan (2% × 12 Bln)</td>
-              <td style="border-right:none;">Rp</td>
-              <td style="border-left:none; text-align:right;">${formatNominalPolos(k.jpPtSetahun)}</td>
-            </tr>
-            <tr>
-              <td><strong>Pendapatan Pokok + BPJS PT Setahun</strong></td>
-              <td style="border-right:none; font-weight:700;">Rp</td>
-              <td style="border-left:none; text-align:right; font-weight:700;">${formatNominalPolos(k.pendapatanPokokBpjsThn)}</td>
-            </tr>
-            <tr>
               <td>Total Tunjangan (12 Bulan) + THR</td>
               <td style="border-right:none;">Rp</td>
               <td style="border-left:none; text-align:right;">${formatNominalPolos(k.totalTunjanganThn + k.thrMaster)}</td>
             </tr>
             <tr>
-              <td><strong>Total Pendapatan Setahun</strong></td>
+              <td>BPJS Kesehatan PT (4% × 12 Bln, maks Rp12 jt/bln)</td>
+              <td style="border-right:none;">Rp</td>
+              <td style="border-left:none; text-align:right;">${formatNominalPolos(k.bpjsKesPtSetahun)}</td>
+            </tr>
+            <tr>
+              <td><strong>Total Penghasilan Bruto Setahun</strong></td>
               <td style="border-right:none; font-weight:700;">Rp</td>
               <td style="border-left:none; text-align:right; font-weight:700;">${formatNominalPolos(k.totalPendapatanSetahun)}</td>
             </tr>
             <tr class="slip-highlight-row">
-              <td>1. Biaya Jabatan (5% Pend. Pokok+BPJS PT, maks. Rp6.000.000)</td>
+              <td>1. Biaya Jabatan (5% Bruto Setahun, maks. Rp6.000.000)</td>
               <td style="border-right:none;">Rp</td>
               <td style="border-left:none; text-align:right;">${formatNominalPolos(k.biayaJab)}</td>
             </tr>
             <tr>
-              <td>2. Penghasilan Neto Setahun (Pend. Pokok+BPJS PT − Biaya Jabatan)</td>
+              <td>2. Penghasilan Neto Setahun (Bruto Setahun − Biaya Jabatan)</td>
               <td style="border-right:none; font-weight:700;">Rp</td>
               <td style="border-left:none; text-align:right; font-weight:700;">${formatNominalPolos(k.netoThn)}</td>
             </tr>
@@ -1920,37 +1961,32 @@
               <td style="border-left:none; text-align:right;">${formatNominalPolos(k.ptkp)}</td>
             </tr>
             <tr>
-              <td>4. Penghasilan Kena Pajak (PKP = Neto − PTKP)</td>
+              <td>4. Penghasilan Kena Pajak (PKP = Neto − PTKP, dibulatkan ribuan ke bawah)</td>
               <td style="border-right:none; font-weight:700;">Rp</td>
               <td style="border-left:none; text-align:right; font-weight:700;">${formatNominalPolos(k.pkp)}</td>
             </tr>
             <tr class="slip-highlight-row">
-              <td>5. PPh 21 Setahun</td>
+              <td>5. PPh 21 Setahun (Tarif Pasal 17)</td>
               <td style="border-right:none;">Rp</td>
               <td style="border-left:none; text-align:right;">${formatNominalPolos(k.pphSetahun)}</td>
             </tr>
             <tr>
-              <td>PPh 21 Bulan Januari s.d. November</td>
+              <td>PPh 21 Masa Januari s.d. November (TER)</td>
               <td style="border-right:none;">Rp</td>
               <td style="border-left:none; text-align:right;">${formatNominalPolos(k.totalPphJanNov)}</td>
             </tr>
             <tr>
-              <td><strong>PPh 21 Setahun − PPh 21 (Jan–Nov)</strong></td>
+              <td><strong>PPh 21 Masa Pajak Terakhir / Selisih (Setahun − Jan–Nov)</strong></td>
               <td style="border-right:none; font-weight:700;">Rp</td>
               <td style="border-left:none; text-align:right; font-weight:700;">${formatNominalPolos(k.selisihPphSetahunMinusJanNov)}</td>
             </tr>
             <tr>
-              <td>Potongan BPJS Karyawan 1 Bulan (Kes 1% + JHT 2% + JP 1%)</td>
+              <td>Total Potongan BPJS Karyawan (12 Bulan)</td>
               <td style="border-right:none;">Rp</td>
-              <td style="border-left:none; text-align:right;">${formatNominalPolos(k.totalBpjsKryBln)}</td>
-            </tr>
-            <tr>
-              <td>Gaji Sebulan + THR + Tunjangan Bulan Desember</td>
-              <td style="border-right:none;">Rp</td>
-              <td style="border-left:none; text-align:right;">${formatNominalPolos(k.penerimaanDesember)}</td>
+              <td style="border-left:none; text-align:right;">${formatNominalPolos(k.totalBpjsKry12Bulan)}</td>
             </tr>
             <tr class="slip-total">
-              <td>TAKE HOME PAY (Gaji + THR + Tunj. Des − Selisih PPh 21 − BPJS Kry 1 Bln)</td>
+              <td>TAKE HOME PAY AKUMULASI 12 BULAN (Tunai 12 Bln − PPh 21 Thn − BPJS Kry 12 Bln)</td>
               <td style="border-right:none;">Rp</td>
               <td style="border-left:none; text-align:right;">${formatNominalPolos(k.thp12Bulan)}</td>
             </tr>
@@ -1958,7 +1994,7 @@
         </table>
 
         <div class="slip-info-box">
-          <strong>Rincian Potongan BPJS Karyawan (1 Bulan):</strong> BPJS Kes (1%) = ${formatRupiah(k.bpjsKesKryBln)} • JHT (2%) = ${formatRupiah(k.jhtKryBln)} • JP (1%) = ${formatRupiah(k.jpKryBln)} • Total = <strong>${formatRupiah(k.totalBpjsKryBln)}</strong>.<br/>
+          <strong>Potongan BPJS Karyawan Bulan ${namaBulan}:</strong> BPJS Kes (1%) = ${formatRupiah(k.bpjsKesKryBln)} • JHT (2%) = ${formatRupiah(k.jhtKryBln)} • JP (1%) = ${formatRupiah(k.jpKryBln)} • Total = <strong>${formatRupiah(k.totalBpjsKryBln)}</strong>.<br/>
           <strong>Referensi Tarif PTKP Tahunan:</strong><br/>
           • <strong>Tidak Kawin (TK):</strong> TK/0 = Rp54.000.000 • TK/1 = Rp58.500.000 • TK/2 = Rp63.000.000 • TK/3 = Rp67.500.000<br/>
           • <strong>Kawin (K):</strong> K/0 = Rp58.500.000 • K/1 = Rp63.000.000 • K/2 = Rp67.500.000 • K/3 = Rp72.000.000<br/>
@@ -2014,6 +2050,7 @@
             gapok: blnCalc.gapok,
             tunjangan: blnCalc.tunjanganBlnDipilih,
             thr: blnCalc.thrBulanDipilih,
+            penerimaanTunai: blnCalc.penerimaanTunaiBulanan,
             bruto: blnCalc.brutoBulanan,
             tarifTer: blnCalc.tarifTer,
             pph21: blnCalc.pphBulanan,
@@ -2032,7 +2069,7 @@
             }
           },
           tahunan: {
-            pendapatanPokokBpjsThn: thnCalc.pendapatanPokokBpjsThn,
+            totalPendapatanSetahun: thnCalc.totalPendapatanSetahun,
             totalTunjanganThn: thnCalc.totalTunjanganThn,
             biayaJab: thnCalc.biayaJab,
             netoThn: thnCalc.netoThn,
@@ -2041,7 +2078,7 @@
             pphSetahun: thnCalc.pphSetahun,
             totalPphJanNov: thnCalc.totalPphJanNov,
             selisihPph: thnCalc.selisihPphSetahunMinusJanNov,
-            totalBpjsKry1Bln: thnCalc.totalBpjsKryBln,
+            totalBpjsKry12Bulan: thnCalc.totalBpjsKry12Bulan,
             thp12Bulan: thnCalc.thp12Bulan
           }
         };
