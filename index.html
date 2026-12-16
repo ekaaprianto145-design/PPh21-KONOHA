@@ -888,7 +888,9 @@
                   <th class="num">PKP</th>
                   <th class="num">PPh 21 Setahun</th>
                   <th class="num">PPh 21 (Jan–Nov)</th>
-                  <th class="num">THP (1 Bulan)</th>
+                  <th class="num">Selisih Akhir Thn</th>
+                  <th class="num">BPJS Kry (12 Bln)</th>
+                  <th class="num">THP Setahun (12 Bln)</th>
                   <th>Slip</th>
                 </tr>
               </thead>
@@ -2117,7 +2119,10 @@
         netoThn: 0,
         pkp: 0,
         pphSetahun: 0,
-        totalPphJanNov: 0
+        totalPphJanNov: 0,
+        selisihPph: 0,
+        totalBpjsKry12Bulan: 0,
+        thp12Bulan: 0
       };
 
       const rowsHtml = dataKaryawan.map((raw, idx) => {
@@ -2137,6 +2142,9 @@
         rekap.pkp += k.pkp;
         rekap.pphSetahun += k.pphSetahun;
         rekap.totalPphJanNov += k.totalPphJanNov;
+        rekap.selisihPph += k.selisihPphSetahunMinusJanNov;
+        rekap.totalBpjsKry12Bulan += k.totalBpjsKry12Bulan;
+        rekap.thp12Bulan += k.thp12Bulan;
 
         return `
           <tr>
@@ -2155,13 +2163,15 @@
             <td class="num">${formatRupiah(k.pphBulanan)}</td>
             <td class="num">${formatRupiah(k.totalBpjsKryBln)}</td>
             <td class="num"><strong>${formatRupiah(k.takeHomePayBulanan)}</strong></td>
-            <td class="num">${formatRupiah(k.totalPendapatanSetahun)}</td>
+            <td class="num"><strong>${formatRupiah(k.totalPendapatanSetahun)}</strong></td>
             <td class="num">${formatRupiah(k.biayaJab)}</td>
             <td class="num">${formatRupiah(k.netoThn)}</td>
             <td class="num">${formatRupiah(k.pkp)}</td>
             <td class="num"><strong>${formatRupiah(k.pphSetahun)}</strong></td>
             <td class="num">${formatRupiah(k.totalPphJanNov)}</td>
-            <td class="num"><strong>${formatRupiah(k.takeHomePayBulanan)}</strong></td>
+            <td class="num">${formatRupiah(k.selisihPphSetahunMinusJanNov)}</td>
+            <td class="num">${formatRupiah(k.totalBpjsKry12Bulan)}</td>
+            <td class="num"><strong>${formatRupiah(k.thp12Bulan)}</strong></td>
             <td>
               <button type="button" class="btn-secondary" style="padding:5px 9px; font-size:0.78rem;" onclick="bukaSlipUntuk(${k.id})">Slip</button>
             </td>
@@ -2189,7 +2199,9 @@
           <td class="num">${formatRupiah(rekap.pkp)}</td>
           <td class="num">${formatRupiah(rekap.pphSetahun)}</td>
           <td class="num">${formatRupiah(rekap.totalPphJanNov)}</td>
-          <td class="num">${formatRupiah(rekap.takeHomePayBulanan)}</td>
+          <td class="num">${formatRupiah(rekap.selisihPph)}</td>
+          <td class="num">${formatRupiah(rekap.totalBpjsKry12Bulan)}</td>
+          <td class="num">${formatRupiah(rekap.thp12Bulan)}</td>
           <td>-</td>
         </tr>
       `;
@@ -2455,9 +2467,9 @@
               <td class="rp-val">${formatNominalPolos(k.totalBpjsKry12Bulan)}</td>
             </tr>
             <tr class="slip-total">
-              <td>TAKE HOME PAY (1 BULAN — ${namaBulan})</td>
+              <td>TAKE HOME PAY (12 BULAN / SETAHUN)</td>
               <td class="rp-curr">Rp</td>
-              <td class="rp-val">${formatNominalPolos(k.takeHomePayBulanan)}</td>
+              <td class="rp-val">${formatNominalPolos(k.thp12Bulan)}</td>
             </tr>
           </tbody>
         </table>
@@ -2548,7 +2560,7 @@
             totalPphJanNov: thnCalc.totalPphJanNov,
             selisihPph: thnCalc.selisihPphSetahunMinusJanNov,
             totalBpjsKry12Bulan: thnCalc.totalBpjsKry12Bulan,
-            thp: blnCalc.takeHomePayBulanan
+            thp: thnCalc.thp12Bulan
           }
         };
       });
