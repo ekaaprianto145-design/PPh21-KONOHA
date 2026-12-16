@@ -790,7 +790,6 @@
               <button type="button" class="btn-success" onclick="tambahKaryawan()">+ Tambah Nama</button>
               <button type="button" class="btn-secondary" id="btnSimpanSheet" onclick="simpanKeGoogleSheet()">💾 Simpan ke Google Sheet</button>
               <button type="button" class="btn-secondary" id="btnMuatSheet" onclick="muatDariGoogleSheet()">🔄 Muat dari Sheet</button>
-              <button type="button" class="btn-secondary" onclick="aturUrlAppsScript()">🔗 URL Web App</button>
               <button type="button" class="btn-primary" onclick="pindahHalaman('hitung')">Lihat Hasil Perhitungan →</button>
             </div>
           </div>
@@ -1076,11 +1075,8 @@
     })();
 
     const SANDI_DEFAULT = "konoha2026";
-    // Tempelkan URL Web App Google Apps Script (/exec) di bawah ini agar sinkron otomatis
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwf5sY-cE9i1QIYTFQZj_C64BHmoP4pP1dSyJD8ijUauKC19fHueZj5DH6BLgCrdd7uSA/exec";
+    const APPS_SCRIPT_URL = ""; // Isi dengan URL Web App Google Apps Script Anda (https://script.google.com/macros/s/.../exec)
     const LOCAL_KARYAWAN_KEY = "konoha_pph21_karyawan_v1";
-    const LOCAL_SCRIPT_URL_KEY = "konoha_apps_script_url";
-    const LOCAL_SANDI_KEY = "konoha_pph21_sandi";
 
     const BULAN_KEYS = [
       "januari", "februari", "maret", "april", "mei", "juni",
@@ -1111,54 +1107,19 @@
     const BATAS_UPAH_JP_JAN_FEB = 10547400;
     const BATAS_UPAH_JP_MAR_ONWARD = 11086300;
 
-    function escapeHtml(val) {
-      return String(val ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function bacaStorage(key) {
-      try {
-        return localStorage.getItem(key);
-      } catch (_) {
-        return null;
-      }
-    }
-
-    function tulisStorage(key, value) {
-      try {
-        localStorage.setItem(key, value);
-        return true;
-      } catch (_) {
-        return false;
-      }
-    }
-
-    function hapusStorage(key) {
-      try {
-        localStorage.removeItem(key);
-        return true;
-      } catch (_) {
-        return false;
-      }
-    }
-
     function getBatasUpahJpByBulan(labelBulan) {
       const idx = BULAN_OPTIONS.indexOf(String(labelBulan || "JANUARI").toUpperCase());
       return idx >= 2 ? BATAS_UPAH_JP_MAR_ONWARD : BATAS_UPAH_JP_JAN_FEB;
     }
 
     function ambilSandiAktif() {
-      return bacaStorage(LOCAL_SANDI_KEY) || SANDI_DEFAULT;
+      return localStorage.getItem("konoha_pph21_sandi") || SANDI_DEFAULT;
     }
 
     function gantiSandi() {
       const sandiBaru = prompt("Masukkan sandi baru:");
       if (sandiBaru && sandiBaru.trim().length > 0) {
-        tulisStorage(LOCAL_SANDI_KEY, sandiBaru.trim());
+        localStorage.setItem("konoha_pph21_sandi", sandiBaru.trim());
         alert("Sandi berhasil diperbarui!");
       }
     }
@@ -1459,7 +1420,7 @@
 
     (function loadCachedKaryawanOnInit() {
       try {
-        const cached = bacaStorage(LOCAL_KARYAWAN_KEY);
+        const cached = localStorage.getItem(LOCAL_KARYAWAN_KEY);
         if (!cached) return;
         const parsed = JSON.parse(cached);
         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -1472,63 +1433,39 @@
 
     let selectedSlipId = dataKaryawan[0].id;
     let modeSlip = "bulanan";
-    let sudahSinkronAwalSheet = false;
 
     function simpanCacheLokalKaryawan() {
-      tulisStorage(LOCAL_KARYAWAN_KEY, JSON.stringify(dataKaryawan));
+      try {
+        localStorage.setItem(LOCAL_KARYAWAN_KEY, JSON.stringify(dataKaryawan));
+      } catch (err) {
+        console.warn("Gagal menyimpan cache lokal karyawan:", err);
+      }
     }
 
     function getAppsScriptUrl() {
       const fromConst = String(APPS_SCRIPT_URL || "").trim();
       if (fromConst) return fromConst;
-      return String(bacaStorage(LOCAL_SCRIPT_URL_KEY) || "").trim();
-    }
-
-    function aturUrlAppsScript() {
-      const urlSaatIni = getAppsScriptUrl();
-      const inputUrl = prompt(
-        "Masukkan URL Web App Google Apps Script (akhiran /exec):",
-        urlSaatIni
-      );
-      if (inputUrl === null) return;
-
-      const bersih = inputUrl.trim();
-      if (!bersih) {
-        hapusStorage(LOCAL_SCRIPT_URL_KEY);
-        alert("URL Web App Google Apps Script di penyimpanan lokal dikosongkan.");
-        return;
-      }
-
-      if (!bersih.startsWith("https://script.google.com/macros/")) {
-        alert("URL tidak valid. Pastikan diawali https://script.google.com/macros/s/.../exec");
-        return;
-      }
-
-      tulisStorage(LOCAL_SCRIPT_URL_KEY, bersih);
-      sudahSinkronAwalSheet = false;
-      alert("✅ URL Web App Google Apps Script tersimpan! Klik '🔄 Muat dari Sheet' untuk menarik data.");
+      return String(localStorage.getItem("konoha_apps_script_url") || "").trim();
     }
 
     function pastikanUrlAppsScript() {
       let url = getAppsScriptUrl();
       if (!url) {
         const inputUrl = prompt("Masukkan URL Web App Google Apps Script (akhiran /exec):");
-        if (inputUrl && inputUrl.trim().startsWith("https://")) {
+        if (inputUrl && inputUrl.trim().startsWith("http")) {
           url = inputUrl.trim();
-          tulisStorage(LOCAL_SCRIPT_URL_KEY, url);
+          localStorage.setItem("konoha_apps_script_url", url);
         }
       }
       return url;
     }
 
-    async function simpanKeGoogleSheet(tampilkanNotif = true) {
+    async function simpanKeGoogleSheet() {
       simpanCacheLokalKaryawan();
       const url = pastikanUrlAppsScript();
       if (!url) {
-        if (tampilkanNotif) {
-          alert("URL Web App Google Apps Script belum diisi. Data tersimpan di penyimpanan lokal browser.");
-        }
-        return false;
+        alert("URL Web App Google Apps Script belum diisi. Data tersimpan di penyimpanan lokal browser.");
+        return;
       }
 
       const btnSimpan = document.getElementById("btnSimpanSheet");
@@ -1569,16 +1506,10 @@
           throw new Error(jsonRespon.error || "Respon gagal dari Google Apps Script.");
         }
 
-        if (tampilkanNotif) {
-          alert(`✅ Berhasil menyimpan ${dataKaryawan.length} data karyawan ke Google Sheet!`);
-        }
-        return true;
+        alert(`✅ Berhasil menyimpan ${dataKaryawan.length} data karyawan ke Google Sheet!`);
       } catch (err) {
         console.error("Gagal simpan ke Google Sheet:", err);
-        if (tampilkanNotif) {
-          alert(`⚠️ Data tersimpan di lokal, namun gagal mengirim ke Google Sheet.\nDetail: ${err.message}`);
-        }
-        return false;
+        alert(`⚠️ Data tersimpan di lokal, namun gagal mengirim ke Google Sheet.\nDetail: ${err.message}`);
       } finally {
         if (btnSimpan) {
           btnSimpan.disabled = false;
@@ -1587,13 +1518,11 @@
       }
     }
 
-    async function muatDariGoogleSheet(tampilkanNotif = true) {
-      const url = tampilkanNotif ? pastikanUrlAppsScript() : getAppsScriptUrl();
+    async function muatDariGoogleSheet() {
+      const url = pastikanUrlAppsScript();
       if (!url) {
-        if (tampilkanNotif) {
-          alert("URL Web App Google Apps Script belum diisi.");
-        }
-        return false;
+        alert("URL Web App Google Apps Script belum diisi.");
+        return;
       }
 
       const btnMuat = document.getElementById("btnMuatSheet");
@@ -1624,10 +1553,8 @@
         }
 
         if (listRaw.length === 0) {
-          if (tampilkanNotif) {
-            alert("Sheet 'Karyawan' masih kosong. Data tabel saat ini tetap dipertahankan.");
-          }
-          return false;
+          alert("Sheet 'Karyawan' masih kosong. Data tabel saat ini tetap dipertahankan.");
+          return;
         }
 
         dataKaryawan = listRaw.map((item, idx) => normalisasiKaryawan(item, idx));
@@ -1637,16 +1564,10 @@
 
         simpanCacheLokalKaryawan();
         renderSemua();
-        if (tampilkanNotif) {
-          alert(`🔄 Berhasil memuat ${dataKaryawan.length} data karyawan dari Google Sheet!`);
-        }
-        return true;
+        alert(`🔄 Berhasil memuat ${dataKaryawan.length} data karyawan dari Google Sheet!`);
       } catch (err) {
         console.error("Gagal muat dari Google Sheet:", err);
-        if (tampilkanNotif) {
-          alert(`❌ Gagal memuat data dari Google Sheet.\nDetail: ${err.message}`);
-        }
-        return false;
+        alert(`❌ Gagal memuat data dari Google Sheet.\nDetail: ${err.message}`);
       } finally {
         if (btnMuat) {
           btnMuat.disabled = false;
@@ -1677,7 +1598,7 @@
     }
 
     function parseAngka(val) {
-      const cleaned = String(val ?? "").replace(/\D/g, "");
+      const cleaned = String(val).replace(/[^\d-]/g, "");
       return Math.max(0, parseInt(cleaned, 10) || 0);
     }
 
@@ -1866,10 +1787,6 @@
         document.getElementById("lockScreen").classList.add("hidden");
         document.getElementById("appShell").classList.remove("hidden");
         renderSemua();
-        if (!sudahSinkronAwalSheet && getAppsScriptUrl()) {
-          sudahSinkronAwalSheet = true;
-          muatDariGoogleSheet(false);
-        }
       } else {
         errEl.textContent = "❌ Sandi tidak sesuai. Silakan coba lagi.";
       }
@@ -1899,7 +1816,7 @@
       if (!item) return;
 
       if (field === "nama") {
-        item.nama = String(rawValue ?? "").toUpperCase();
+        item.nama = rawValue.toUpperCase();
         simpanCacheLokalKaryawan();
         renderHitungTable();
         renderSlipDropdownAndPaper();
@@ -1908,7 +1825,7 @@
       }
 
       if (field === "jabatan") {
-        item.jabatan = String(rawValue ?? "");
+        item.jabatan = rawValue;
         simpanCacheLokalKaryawan();
         renderHitungTable();
         renderSlipGaji();
@@ -2034,11 +1951,11 @@
           <tr>
             <td>${idx + 1}</td>
             <td>
-              <input type="text" class="inline-input" value="${escapeHtml(k.nama)}"
+              <input type="text" class="inline-input" value="${k.nama}"
                 oninput="updateField(${k.id}, 'nama', this.value)" />
             </td>
             <td>
-              <input type="text" class="inline-input" value="${escapeHtml(k.jabatan || "staff")}"
+              <input type="text" class="inline-input" value="${k.jabatan || "staff"}"
                 oninput="updateField(${k.id}, 'jabatan', this.value)" />
             </td>
             <td>
@@ -2058,12 +1975,12 @@
                 onchange="updateField(${k.id}, 'bulan', this.value)" />
             </td>
             <td>
-              <input type="number" min="0" class="inline-input num" value="${k.gapok}"
+              <input type="number" class="inline-input num" value="${k.gapok}"
                 onchange="updateField(${k.id}, 'gapok', this.value)" />
             </td>
             <td class="num" id="daftar-total-tunjangan-${k.id}"><strong>${formatRupiah(totalTunj)}</strong></td>
             <td>
-              <input type="number" min="0" class="inline-input num" value="${k.thr}"
+              <input type="number" class="inline-input num" value="${k.thr}"
                 onchange="updateField(${k.id}, 'thr', this.value)" />
             </td>
             <td>
@@ -2115,7 +2032,7 @@
         return `
           <tr>
             <td>
-              <input type="text" id="tunj-nama-${k.id}" class="tunjangan-cell-input nama-col" value="${escapeHtml(k.nama)}"
+              <input type="text" id="tunj-nama-${k.id}" class="tunjangan-cell-input nama-col" value="${k.nama}"
                 oninput="updateField(${k.id}, 'nama', this.value)" />
             </td>
             ${cellsBulan}
@@ -2187,8 +2104,8 @@
         return `
           <tr>
             <td>${idx + 1}</td>
-            <td><strong>${escapeHtml(k.nama)}</strong></td>
-            <td>${escapeHtml(k.jabatan || "staff")}</td>
+            <td><strong>${k.nama}</strong></td>
+            <td>${k.jabatan || "staff"}</td>
             <td>${k.status}</td>
             <td class="num">${formatRupiah(k.ptkp)}</td>
             <td><span style="color:var(--naruto-gold); font-weight:700;">${k.ter}</span></td>
@@ -2246,7 +2163,7 @@
     function renderSlipDropdownAndPaper() {
       const sel = document.getElementById("pilihKaryawanSlip");
       sel.innerHTML = dataKaryawan.map(k =>
-        `<option value="${k.id}" ${k.id === selectedSlipId ? "selected" : ""}>${escapeHtml(k.nama)} (${k.status} • ${k.ter})</option>`
+        `<option value="${k.id}" ${k.id === selectedSlipId ? "selected" : ""}>${k.nama} (${k.status} • ${k.ter})</option>`
       ).join("");
 
       renderSlipGaji();
@@ -2277,8 +2194,6 @@
 
       const k = hitungItem(raw, namaBulan);
       const is12Bulan = modeSlip === "12bulan";
-      const namaAman = escapeHtml(k.nama);
-      const jabatanAman = escapeHtml(k.jabatan || "helper office");
 
       if (!is12Bulan) {
         document.getElementById("slipPaper").innerHTML = `
@@ -2291,12 +2206,12 @@
             <tr>
               <td>Nama</td>
               <td>:</td>
-              <td><strong>${namaAman}</strong></td>
+              <td><strong>${k.nama}</strong></td>
             </tr>
             <tr>
               <td>Jabatan</td>
               <td>:</td>
-              <td>${jabatanAman}</td>
+              <td>${k.jabatan || "helper office"}</td>
             </tr>
             <tr>
               <td>Status</td>
@@ -2417,7 +2332,7 @@
             </div>
             <div style="text-align:right;">
               <div>Penerima,</div>
-              <div style="margin-top:34px; font-weight:700;">${namaAman}</div>
+              <div style="margin-top:34px; font-weight:700;">${k.nama}</div>
             </div>
           </div>
         `;
@@ -2435,13 +2350,13 @@
           <tr>
             <td>Nama</td>
             <td>:</td>
-            <td><strong>${namaAman}</strong></td>
+            <td><strong>${k.nama}</strong></td>
             <td style="text-align:right;">Periode: <strong>12 Bulan / Setahun</strong></td>
           </tr>
           <tr>
             <td>Jabatan</td>
             <td>:</td>
-            <td>${jabatanAman}</td>
+            <td>${k.jabatan || "helper office"}</td>
             <td style="text-align:right;">PTKP (${k.status}): <strong>${formatRupiah(k.ptkp)}</strong></td>
           </tr>
           <tr>
@@ -2548,7 +2463,7 @@
           </div>
           <div style="text-align:right;">
             <div>Penerima,</div>
-            <div style="margin-top:34px; font-weight:700;">${namaAman}</div>
+            <div style="margin-top:34px; font-weight:700;">${k.nama}</div>
           </div>
         </div>
       `;
@@ -2645,7 +2560,7 @@
       const bulanDipilih = document.getElementById("pilihBulanSlip")?.value || "JANUARI";
 
       const payload = bangunPayloadPortal(tanggalKirim, waktuKirim, bulanDipilih);
-      tulisStorage(PORTAL_SLIPS_KEY, JSON.stringify(payload.slips));
+      localStorage.setItem(PORTAL_SLIPS_KEY, JSON.stringify(payload.slips));
 
       try {
         const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
@@ -2694,7 +2609,7 @@
       delete payload.slips[namaKey];
       payload.daftarNama = payload.daftarNama.filter(n => n !== namaKey);
 
-      tulisStorage(PORTAL_SLIPS_KEY, JSON.stringify(payload.slips));
+      localStorage.setItem(PORTAL_SLIPS_KEY, JSON.stringify(payload.slips));
 
       try {
         const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
