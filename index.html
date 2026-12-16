@@ -863,7 +863,7 @@
             <div>
               <h2 style="color: var(--naruto-gold);">📊 Tabel Perhitungan PPh 21 Bulanan & 12 Bulan (Setahun)</h2>
               <p style="color: var(--text-muted); font-size:0.88rem;">
-                BPJS Kesehatan dibatasi upah maks. Rp12.000.000 (Kry 1% / PT 4%), JP dibatasi Rp10.547.400 (Jan–Feb) & Rp11.086.300 mulai Mar (Kry 1% / PT 2%), JHT tanpa batas (Kry 2% / PT 3,7%). Biaya Jabatan 5% dari bruto setahun (maks. Rp6.000.000).
+                BPJS Kesehatan dibatasi upah maks. Rp12.000.000 (Kry 1% / PT 4%), JP dibatasi upah maks. Rp11.086.300 (Kry 1% / PT 2%), JHT tanpa batas/gaji penuh (Kry 2% / PT 3,7%). Biaya Jabatan 5% dari bruto setahun (maks. Rp6.000.000).
               </p>
             </div>
             <div style="display:flex; gap:8px;">
@@ -1103,13 +1103,15 @@
       "DESEMBER": "desember"
     };
 
+    // Batas Maksimal Upah BPJS (2026):
+    // - JHT (Kry 2% / PT 3,7%): Tidak ada batas (mengikuti gaji penuh)
+    // - JP (Kry 1% / PT 2%): Rp11.086.300 (per Maret 2026)
+    // - BPJS Kesehatan (Kry 1% / PT 4%): Rp12.000.000
     const BATAS_UPAH_BPJS_KES = 12000000;
-    const BATAS_UPAH_JP_JAN_FEB = 10547400;
-    const BATAS_UPAH_JP_MAR_ONWARD = 11086300;
+    const BATAS_UPAH_JP = 11086300;
 
-    function getBatasUpahJpByBulan(labelBulan) {
-      const idx = BULAN_OPTIONS.indexOf(String(labelBulan || "JANUARI").toUpperCase());
-      return idx >= 2 ? BATAS_UPAH_JP_MAR_ONWARD : BATAS_UPAH_JP_JAN_FEB;
+    function getBatasUpahJpByBulan(_labelBulan) {
+      return BATAS_UPAH_JP;
     }
 
     function ambilSandiAktif() {
@@ -1643,8 +1645,8 @@
     function hitungBpjsBulan(upahTetap, labelBulan) {
       const upah = Math.max(0, Number(upahTetap) || 0);
       const dasarKes = Math.min(upah, BATAS_UPAH_BPJS_KES);
-      const dasarJht = upah;
-      const dasarJp = Math.min(upah, getBatasUpahJpByBulan(labelBulan));
+      const dasarJht = upah; // Tidak ada batas (mengikuti gaji penuh)
+      const dasarJp = Math.min(upah, getBatasUpahJpByBulan(labelBulan)); // Plafon Rp11.086.300
 
       const bpjsKesKry = Math.round(dasarKes * 0.01);
       const jhtKry = Math.round(dasarJht * 0.02);
@@ -2251,21 +2253,21 @@
                 <td class="rp-val">${formatNominalPolos(k.gapok)}</td>
               </tr>
               <tr>
-                <td>BPJS Kes (Kry 1% / PT 4%, maks Rp12 jt)</td>
+                <td>BPJS Kes (Kry 1% / PT 4%, maks Rp12.000.000)</td>
                 <td class="rp-curr">Rp</td>
                 <td class="rp-val">${formatNominalPolos(k.bpjsKesKryBln)}</td>
                 <td class="rp-curr">Rp</td>
                 <td class="rp-val">${formatNominalPolos(k.bpjsKesPtBln)}</td>
               </tr>
               <tr>
-                <td>JHT (Kry 2% / PT 3,7%)</td>
+                <td>JHT (Kry 2% / PT 3,7%, gaji penuh)</td>
                 <td class="rp-curr">Rp</td>
                 <td class="rp-val">${formatNominalPolos(k.jhtKryBln)}</td>
                 <td class="rp-curr">Rp</td>
                 <td class="rp-val">${formatNominalPolos(k.jhtPtBln)}</td>
               </tr>
               <tr>
-                <td>JP (Kry 1% / PT 2%, sesuai plafon bln)</td>
+                <td>JP (Kry 1% / PT 2%, maks Rp11.086.300)</td>
                 <td class="rp-curr">Rp</td>
                 <td class="rp-val">${formatNominalPolos(k.jpKryBln)}</td>
                 <td class="rp-curr">Rp</td>
@@ -2324,7 +2326,7 @@
           </table>
 
           <div class="slip-info-box">
-            <strong>Potongan BPJS Karyawan Bulan ${namaBulan}:</strong> BPJS Kes (1%) = ${formatRupiah(k.bpjsKesKryBln)} • JHT (2%) = ${formatRupiah(k.jhtKryBln)} • JP (1%) = ${formatRupiah(k.jpKryBln)} • Total = <strong>${formatRupiah(k.totalBpjsKryBln)}</strong>.
+            <strong>Potongan BPJS Karyawan Bulan ${namaBulan}:</strong> BPJS Kes (1%, maks Rp12.000.000) = ${formatRupiah(k.bpjsKesKryBln)} • JHT (2%, gaji penuh) = ${formatRupiah(k.jhtKryBln)} • JP (1%, maks Rp11.086.300) = ${formatRupiah(k.jpKryBln)} • Total = <strong>${formatRupiah(k.totalBpjsKryBln)}</strong>.
           </div>
 
           <div class="slip-footer">
@@ -2393,7 +2395,7 @@
               <td class="rp-val">${formatNominalPolos(k.totalTunjanganThn + k.thrMaster)}</td>
             </tr>
             <tr>
-              <td>BPJS Kesehatan PT (4% × 12 Bln, maks Rp12 jt/bln)</td>
+              <td>BPJS Kesehatan PT (4% × 12 Bln, maks Rp12.000.000/bln)</td>
               <td class="rp-curr">Rp</td>
               <td class="rp-val">${formatNominalPolos(k.bpjsKesPtSetahun)}</td>
             </tr>
@@ -2438,7 +2440,7 @@
               <td class="rp-val" style="font-weight:700;">${formatNominalPolos(k.selisihPphSetahunMinusJanNov)}</td>
             </tr>
             <tr>
-              <td>Potongan BPJS Karyawan 1 Bulan (Kes 1% + JHT 2% + JP 1%)</td>
+              <td>Potongan BPJS Karyawan 1 Bulan (Kes 1% maks Rp12 jt + JHT 2% penuh + JP 1% maks Rp11.086.300)</td>
               <td class="rp-curr">Rp</td>
               <td class="rp-val">${formatNominalPolos(k.totalBpjsKryBln)}</td>
             </tr>
@@ -2456,7 +2458,7 @@
         </table>
 
         <div class="slip-info-box">
-          <strong>Potongan BPJS Karyawan Bulan ${namaBulan}:</strong> BPJS Kes (1%) = ${formatRupiah(k.bpjsKesKryBln)} • JHT (2%) = ${formatRupiah(k.jhtKryBln)} • JP (1%) = ${formatRupiah(k.jpKryBln)} • Total = <strong>${formatRupiah(k.totalBpjsKryBln)}</strong>.<br/>
+          <strong>Potongan BPJS Karyawan Bulan ${namaBulan}:</strong> BPJS Kes (1%, maks Rp12.000.000) = ${formatRupiah(k.bpjsKesKryBln)} • JHT (2%, gaji penuh) = ${formatRupiah(k.jhtKryBln)} • JP (1%, maks Rp11.086.300) = ${formatRupiah(k.jpKryBln)} • Total = <strong>${formatRupiah(k.totalBpjsKryBln)}</strong>.<br/>
           <strong>Referensi Tarif PTKP Tahunan:</strong><br/>
           • <strong>Tidak Kawin (TK):</strong> TK/0 = Rp54.000.000 • TK/1 = Rp58.500.000 • TK/2 = Rp63.000.000 • TK/3 = Rp67.500.000<br/>
           • <strong>Kawin (K):</strong> K/0 = Rp58.500.000 • K/1 = Rp63.000.000 • K/2 = Rp67.500.000 • K/3 = Rp72.000.000<br/>
