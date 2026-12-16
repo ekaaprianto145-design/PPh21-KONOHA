@@ -790,6 +790,7 @@
               <button type="button" class="btn-success" onclick="tambahKaryawan()">+ Tambah Nama</button>
               <button type="button" class="btn-secondary" id="btnSimpanSheet" onclick="simpanKeGoogleSheet()">💾 Simpan ke Google Sheet</button>
               <button type="button" class="btn-secondary" id="btnMuatSheet" onclick="muatDariGoogleSheet()">🔄 Muat dari Sheet</button>
+              <button type="button" class="btn-secondary" onclick="aturUrlAppsScript()">🔗 URL Web App</button>
               <button type="button" class="btn-primary" onclick="pindahHalaman('hitung')">Lihat Hasil Perhitungan →</button>
             </div>
           </div>
@@ -1075,8 +1076,10 @@
     })();
 
     const SANDI_DEFAULT = "konoha2026";
-    const APPS_SCRIPT_URL = ""; // Isi dengan URL Web App Google Apps Script Anda (https://script.google.com/macros/s/.../exec)
+    // Tempelkan URL Web App Google Apps Script (/exec) di bawah ini agar sinkron otomatis
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwf5sY-cE9i1QIYTFQZj_C64BHmoP4pP1dSyJD8ijUauKC19fHueZj5DH6BLgCrdd7uSA/exec";
     const LOCAL_KARYAWAN_KEY = "konoha_pph21_karyawan_v1";
+    const LOCAL_SCRIPT_URL_KEY = "konoha_apps_script_url";
 
     const BULAN_KEYS = [
       "januari", "februari", "maret", "april", "mei", "juni",
@@ -1433,6 +1436,7 @@
 
     let selectedSlipId = dataKaryawan[0].id;
     let modeSlip = "bulanan";
+    let sudahSinkronAwalSheet = false;
 
     function simpanCacheLokalKaryawan() {
       try {
@@ -1445,27 +1449,54 @@
     function getAppsScriptUrl() {
       const fromConst = String(APPS_SCRIPT_URL || "").trim();
       if (fromConst) return fromConst;
-      return String(localStorage.getItem("konoha_apps_script_url") || "").trim();
+      return String(localStorage.getItem(LOCAL_SCRIPT_URL_KEY) || "").trim();
+    }
+
+    function aturUrlAppsScript() {
+      const urlSaatIni = getAppsScriptUrl();
+      const inputUrl = prompt(
+        "Masukkan URL Web App Google Apps Script (akhiran /exec):",
+        urlSaatIni
+      );
+      if (inputUrl === null) return;
+
+      const bersih = inputUrl.trim();
+      if (!bersih) {
+        localStorage.removeItem(LOCAL_SCRIPT_URL_KEY);
+        alert("URL Web App Google Apps Script dikosongkan.");
+        return;
+      }
+
+      if (!bersih.startsWith("https://script.google.com/macros/")) {
+        alert("URL tidak valid. Pastikan diawali https://script.google.com/macros/s/.../exec");
+        return;
+      }
+
+      localStorage.setItem(LOCAL_SCRIPT_URL_KEY, bersih);
+      sudahSinkronAwalSheet = false;
+      alert("✅ URL Web App Google Apps Script tersimpan! Klik '🔄 Muat dari Sheet' untuk menarik data.");
     }
 
     function pastikanUrlAppsScript() {
       let url = getAppsScriptUrl();
       if (!url) {
         const inputUrl = prompt("Masukkan URL Web App Google Apps Script (akhiran /exec):");
-        if (inputUrl && inputUrl.trim().startsWith("http")) {
+        if (inputUrl && inputUrl.trim().startsWith("https://")) {
           url = inputUrl.trim();
-          localStorage.setItem("konoha_apps_script_url", url);
+          localStorage.setItem(LOCAL_SCRIPT_URL_KEY, url);
         }
       }
       return url;
     }
 
-    async function simpanKeGoogleSheet() {
+    async function simpanKeGoogleSheet(tampilkanNotif = true) {
       simpanCacheLokalKaryawan();
       const url = pastikanUrlAppsScript();
       if (!url) {
-        alert("URL Web App Google Apps Script belum diisi. Data tersimpan di penyimpanan lokal browser.");
-        return;
+        if (tampilkanNotif) {
+          alert("URL Web App Google Apps Script belum diisi. Data tersimpan di penyimpanan lokal browser.");
+        }
+        return false;
       }
 
       const btnSimpan = document.getElementById("btnSimpanSheet");
@@ -1506,10 +1537,16 @@
           throw new Error(jsonRespon.error || "Respon gagal dari Google Apps Script.");
         }
 
-        alert(`✅ Berhasil menyimpan ${dataKaryawan.length} data karyawan ke Google Sheet!`);
+        if (tampilkanNotif) {
+          alert(`✅ Berhasil menyimpan ${dataKaryawan.length} data karyawan ke Google Sheet!`);
+        }
+        return true;
       } catch (err) {
         console.error("Gagal simpan ke Google Sheet:", err);
-        alert(`⚠️ Data tersimpan di lokal, namun gagal mengirim ke Google Sheet.\nDetail: ${err.message}`);
+        if (tampilkanNotif) {
+          alert(`⚠️ Data tersimpan di lokal, namun gagal mengirim ke Google Sheet.\nDetail: ${err.message}`);
+        }
+        return false;
       } finally {
         if (btnSimpan) {
           btnSimpan.disabled = false;
@@ -1518,11 +1555,13 @@
       }
     }
 
-    async function muatDariGoogleSheet() {
-      const url = pastikanUrlAppsScript();
+    async function muatDariGoogleSheet(tampilkanNotif = true) {
+      const url = tampilkanNotif ? pastikanUrlAppsScript() : getAppsScriptUrl();
       if (!url) {
-        alert("URL Web App Google Apps Script belum diisi.");
-        return;
+        if (tampilkanNotif) {
+          alert("URL Web App Google Apps Script belum diisi.");
+        }
+        return false;
       }
 
       const btnMuat = document.getElementById("btnMuatSheet");
@@ -1553,8 +1592,10 @@
         }
 
         if (listRaw.length === 0) {
-          alert("Sheet 'Karyawan' masih kosong. Data tabel saat ini tetap dipertahankan.");
-          return;
+          if (tampilkanNotif) {
+            alert("Sheet 'Karyawan' masih kosong. Data tabel saat ini tetap dipertahankan.");
+          }
+          return false;
         }
 
         dataKaryawan = listRaw.map((item, idx) => normalisasiKaryawan(item, idx));
@@ -1564,10 +1605,16 @@
 
         simpanCacheLokalKaryawan();
         renderSemua();
-        alert(`🔄 Berhasil memuat ${dataKaryawan.length} data karyawan dari Google Sheet!`);
+        if (tampilkanNotif) {
+          alert(`🔄 Berhasil memuat ${dataKaryawan.length} data karyawan dari Google Sheet!`);
+        }
+        return true;
       } catch (err) {
         console.error("Gagal muat dari Google Sheet:", err);
-        alert(`❌ Gagal memuat data dari Google Sheet.\nDetail: ${err.message}`);
+        if (tampilkanNotif) {
+          alert(`❌ Gagal memuat data dari Google Sheet.\nDetail: ${err.message}`);
+        }
+        return false;
       } finally {
         if (btnMuat) {
           btnMuat.disabled = false;
@@ -1787,6 +1834,10 @@
         document.getElementById("lockScreen").classList.add("hidden");
         document.getElementById("appShell").classList.remove("hidden");
         renderSemua();
+        if (!sudahSinkronAwalSheet && getAppsScriptUrl()) {
+          sudahSinkronAwalSheet = true;
+          muatDariGoogleSheet(false);
+        }
       } else {
         errEl.textContent = "❌ Sandi tidak sesuai. Silakan coba lagi.";
       }
