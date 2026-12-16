@@ -32,6 +32,7 @@
       min-height: 100vh;
     }
 
+    /* --- BACKGROUND ANIMASI CHAKRA --- */
     .chakra-bg-wrap {
       position: fixed;
       inset: 0;
@@ -463,6 +464,7 @@
       border: 1.5px solid #1e293b;
       margin-bottom: 12px;
       font-size: 0.88rem;
+      table-layout: fixed;
     }
 
     .slip-meta-box td {
@@ -480,6 +482,7 @@
       border: 1.5px solid #1e293b;
       margin-bottom: 12px;
       font-size: 0.86rem;
+      table-layout: fixed;
     }
 
     .slip-table th, .slip-table td {
@@ -703,12 +706,14 @@
   </style>
 </head>
 <body>
+  <!-- BACKGROUND ANIMASI CHAKRA -->
   <div class="chakra-bg-wrap" aria-hidden="true">
     <canvas id="chakraBgCanvas"></canvas>
     <div class="chakra-core-glow"></div>
     <div class="chakra-vignette"></div>
   </div>
 
+  <!-- LAYAR SANDI MASUK -->
   <div id="lockScreen" class="card lock-screen">
     <div class="konoha-badge" style="margin: 0 auto 12px;">葉</div>
     <h2>GERBANG SANDI KONOHA</h2>
@@ -722,6 +727,7 @@
     <div id="sandiError" class="error-msg"></div>
   </div>
 
+  <!-- APLIKASI UTAMA -->
   <div id="appShell" class="hidden">
     <header class="topbar">
       <div class="brand">
@@ -742,6 +748,7 @@
     </header>
 
     <main class="container">
+      <!-- 1. MENU UTAMA -->
       <section id="page-home">
         <div class="card hero-naruto">
           <div>
@@ -769,6 +776,7 @@
         </div>
       </section>
 
+      <!-- 2. MENU DAFTAR & GOLONGAN TER + TABEL TUNJANGAN BULANAN -->
       <section id="page-daftar" class="hidden">
         <div class="card">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
@@ -782,7 +790,6 @@
               <button type="button" class="btn-success" onclick="tambahKaryawan()">+ Tambah Nama</button>
               <button type="button" class="btn-secondary" id="btnSimpanSheet" onclick="simpanKeGoogleSheet()">💾 Simpan ke Google Sheet</button>
               <button type="button" class="btn-secondary" id="btnMuatSheet" onclick="muatDariGoogleSheet()">🔄 Muat dari Sheet</button>
-              <button type="button" class="btn-secondary" onclick="aturUrlAppsScript()">🔗 URL Web App</button>
               <button type="button" class="btn-primary" onclick="pindahHalaman('hitung')">Lihat Hasil Perhitungan →</button>
             </div>
           </div>
@@ -808,6 +815,7 @@
             </table>
           </div>
 
+          <!-- TABEL TUNJANGAN BULANAN PER KARYAWAN DI DALAM MENU DAFTAR -->
           <div id="tabel-tunjangan-bulanan-wrap" class="tunjangan-box">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
               <div>
@@ -848,13 +856,14 @@
         </div>
       </section>
 
+      <!-- 3. HALAMAN PERHITUNGAN PPh 21 & TAHUNAN -->
       <section id="page-hitung" class="hidden">
         <div class="card">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
             <div>
               <h2 style="color: var(--naruto-gold);">📊 Tabel Perhitungan PPh 21 Bulanan & 12 Bulan (Setahun)</h2>
               <p style="color: var(--text-muted); font-size:0.88rem;">
-                BPJS Kesehatan (Kry 1% / PT 4%, maks. Rp12 jt), JHT (Kry 2% / PT 3,7%), JP (Kry 1% / PT 2%, plafon Jan–Feb Rp10.547.400 & mulai Mar Rp11.086.300). Biaya Jabatan 5% dari Pendapatan Pokok + BPJS PT Setahun (maks. Rp6.000.000).
+                BPJS Kesehatan dibatasi upah maks. Rp12.000.000 (Kry 1% / PT 4%), JP dibatasi Rp10.547.400 (Jan–Feb) & Rp11.086.300 mulai Mar (Kry 1% / PT 2%), JHT tanpa batas (Kry 2% / PT 3,7%). Biaya Jabatan 5% dari bruto setahun (maks. Rp6.000.000).
               </p>
             </div>
             <div style="display:flex; gap:8px;">
@@ -874,26 +883,21 @@
                   <th class="num">PTKP</th>
                   <th>Gol. TER</th>
                   <th>Bln</th>
-                  <th class="num">Gaji Pokok (Bln)</th>
+                  <th class="num">Gaji Pokok</th>
                   <th class="num">Tunjangan (Bln)</th>
                   <th class="num">THR (Bln)</th>
                   <th class="num">Bruto Bulanan</th>
                   <th class="num">Tarif TER</th>
                   <th class="num">PPh 21 (Bln)</th>
                   <th class="num">BPJS Kry (Bln)</th>
-                  <th class="num">Gaji Pokok (12 Bln)</th>
-                  <th class="num">BPJS PT (12 Bln)</th>
-                  <th class="num">Pend. Pokok+BPJS PT</th>
-                  <th class="num">Tunj+THR (12 Bln)</th>
-                  <th class="num">Total Pend. Setahun</th>
-                  <th class="num">1. Biaya Jabatan</th>
-                  <th class="num">2. Neto Setahun</th>
-                  <th class="num">4. PKP</th>
-                  <th class="num">5. PPh 21 Setahun</th>
+                  <th class="num">THP Bulanan</th>
+                  <th class="num">Bruto Setahun</th>
+                  <th class="num">Biaya Jabatan</th>
+                  <th class="num">Neto Setahun</th>
+                  <th class="num">PKP</th>
+                  <th class="num">PPh 21 Setahun</th>
                   <th class="num">PPh 21 (Jan–Nov)</th>
-                  <th class="num">Selisih PPh (Des)</th>
-                  <th class="num">Gaji+THR+Tunj Des</th>
-                  <th class="num">THP (Setahun)</th>
+                  <th class="num">THP (12 Bln)</th>
                   <th>Slip</th>
                 </tr>
               </thead>
@@ -903,6 +907,7 @@
         </div>
       </section>
 
+      <!-- 4. HALAMAN SLIP GAJI -->
       <section id="page-slip" class="hidden">
         <div class="card">
           <div class="slip-controls no-print">
@@ -1070,9 +1075,8 @@
     })();
 
     const SANDI_DEFAULT = "konoha2026";
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwf5sY-cE9i1QIYTFQZj_C64BHmoP4pP1dSyJD8ijUauKC19fHueZj5DH6BLgCrdd7uSA/exec";
+    const APPS_SCRIPT_URL = ""; // Isi dengan URL Web App Google Apps Script Anda (https://script.google.com/macros/s/.../exec)
     const LOCAL_KARYAWAN_KEY = "konoha_pph21_karyawan_v1";
-    const LOCAL_SCRIPT_URL_KEY = "konoha_apps_script_url";
 
     const BULAN_KEYS = [
       "januari", "februari", "maret", "april", "mei", "juni",
@@ -1332,10 +1336,82 @@
         id: 1,
         nama: "BUDI",
         jabatan: "staff",
+        status: "TK/2",
+        ter: "TER B",
+        bulan: 12,
+        gapok: 0,
+        tunjanganBulanan: buatTunjanganBulanan([500001, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+        thr: 0,
+        bulanThr: "JANUARI"
+      },
+      {
+        id: 2,
+        nama: "YOS",
+        jabatan: "staff",
+        status: "TK/0",
+        ter: "TER A",
+        bulan: 12,
+        gapok: 50000000,
+        tunjanganBulanan: buatTunjanganBulanan(0),
+        thr: 0,
+        bulanThr: "TIDAK ADA"
+      },
+      {
+        id: 3,
+        nama: "EDNI",
+        jabatan: "staff",
+        status: "K/2",
+        ter: "TER B",
+        bulan: 12,
+        gapok: 20000000,
+        tunjanganBulanan: buatTunjanganBulanan(0),
+        thr: 0,
+        bulanThr: "TIDAK ADA"
+      },
+      {
+        id: 4,
+        nama: "WAWA",
+        jabatan: "staff",
+        status: "TK/2",
+        ter: "TER B",
+        bulan: 12,
+        gapok: 32000000,
+        tunjanganBulanan: buatTunjanganBulanan(0),
+        thr: 0,
+        bulanThr: "TIDAK ADA"
+      },
+      {
+        id: 5,
+        nama: "HENNY",
+        jabatan: "staff",
+        status: "K/0",
+        ter: "TER A",
+        bulan: 12,
+        gapok: 40000000,
+        tunjanganBulanan: buatTunjanganBulanan(0),
+        thr: 0,
+        bulanThr: "TIDAK ADA"
+      },
+      {
+        id: 6,
+        nama: "EKA",
+        jabatan: "staff",
         status: "TK/1",
         ter: "TER A",
         bulan: 12,
-        gapok: 5700000,
+        gapok: 5300000,
+        tunjanganBulanan: buatTunjanganBulanan(0),
+        thr: 0,
+        bulanThr: "TIDAK ADA"
+      },
+      {
+        id: 7,
+        nama: "KOMAR",
+        jabatan: "staff",
+        status: "TK/2",
+        ter: "TER B",
+        bulan: 12,
+        gapok: 5300000,
         tunjanganBulanan: buatTunjanganBulanan(0),
         thr: 0,
         bulanThr: "TIDAK ADA"
@@ -1357,7 +1433,6 @@
 
     let selectedSlipId = dataKaryawan[0].id;
     let modeSlip = "bulanan";
-    let sudahSinkronAwalSheet = false;
 
     function simpanCacheLokalKaryawan() {
       try {
@@ -1370,54 +1445,27 @@
     function getAppsScriptUrl() {
       const fromConst = String(APPS_SCRIPT_URL || "").trim();
       if (fromConst) return fromConst;
-      return String(localStorage.getItem(LOCAL_SCRIPT_URL_KEY) || "").trim();
-    }
-
-    function aturUrlAppsScript() {
-      const urlSaatIni = getAppsScriptUrl();
-      const inputUrl = prompt(
-        "Masukkan URL Web App Google Apps Script (akhiran /exec):",
-        urlSaatIni
-      );
-      if (inputUrl === null) return;
-
-      const bersih = inputUrl.trim();
-      if (!bersih) {
-        localStorage.removeItem(LOCAL_SCRIPT_URL_KEY);
-        alert("URL Web App Google Apps Script dikosongkan.");
-        return;
-      }
-
-      if (!bersih.startsWith("https://script.google.com/macros/")) {
-        alert("URL tidak valid. Pastikan diawali https://script.google.com/macros/s/.../exec");
-        return;
-      }
-
-      localStorage.setItem(LOCAL_SCRIPT_URL_KEY, bersih);
-      sudahSinkronAwalSheet = false;
-      alert("✅ URL Web App Google Apps Script tersimpan! Klik '🔄 Muat dari Sheet' untuk menarik data.");
+      return String(localStorage.getItem("konoha_apps_script_url") || "").trim();
     }
 
     function pastikanUrlAppsScript() {
       let url = getAppsScriptUrl();
       if (!url) {
         const inputUrl = prompt("Masukkan URL Web App Google Apps Script (akhiran /exec):");
-        if (inputUrl && inputUrl.trim().startsWith("https://")) {
+        if (inputUrl && inputUrl.trim().startsWith("http")) {
           url = inputUrl.trim();
-          localStorage.setItem(LOCAL_SCRIPT_URL_KEY, url);
+          localStorage.setItem("konoha_apps_script_url", url);
         }
       }
       return url;
     }
 
-    async function simpanKeGoogleSheet(tampilkanNotif = true) {
+    async function simpanKeGoogleSheet() {
       simpanCacheLokalKaryawan();
       const url = pastikanUrlAppsScript();
       if (!url) {
-        if (tampilkanNotif) {
-          alert("URL Web App Google Apps Script belum diisi. Data tersimpan di penyimpanan lokal browser.");
-        }
-        return false;
+        alert("URL Web App Google Apps Script belum diisi. Data tersimpan di penyimpanan lokal browser.");
+        return;
       }
 
       const btnSimpan = document.getElementById("btnSimpanSheet");
@@ -1458,16 +1506,10 @@
           throw new Error(jsonRespon.error || "Respon gagal dari Google Apps Script.");
         }
 
-        if (tampilkanNotif) {
-          alert(`✅ Berhasil menyimpan ${dataKaryawan.length} data karyawan ke Google Sheet!`);
-        }
-        return true;
+        alert(`✅ Berhasil menyimpan ${dataKaryawan.length} data karyawan ke Google Sheet!`);
       } catch (err) {
         console.error("Gagal simpan ke Google Sheet:", err);
-        if (tampilkanNotif) {
-          alert(`⚠️ Data tersimpan di lokal, namun gagal mengirim ke Google Sheet.\nDetail: ${err.message}`);
-        }
-        return false;
+        alert(`⚠️ Data tersimpan di lokal, namun gagal mengirim ke Google Sheet.\nDetail: ${err.message}`);
       } finally {
         if (btnSimpan) {
           btnSimpan.disabled = false;
@@ -1476,13 +1518,11 @@
       }
     }
 
-    async function muatDariGoogleSheet(tampilkanNotif = true) {
-      const url = tampilkanNotif ? pastikanUrlAppsScript() : getAppsScriptUrl();
+    async function muatDariGoogleSheet() {
+      const url = pastikanUrlAppsScript();
       if (!url) {
-        if (tampilkanNotif) {
-          alert("URL Web App Google Apps Script belum diisi.");
-        }
-        return false;
+        alert("URL Web App Google Apps Script belum diisi.");
+        return;
       }
 
       const btnMuat = document.getElementById("btnMuatSheet");
@@ -1513,10 +1553,8 @@
         }
 
         if (listRaw.length === 0) {
-          if (tampilkanNotif) {
-            alert("Sheet 'Karyawan' masih kosong. Data tabel saat ini tetap dipertahankan.");
-          }
-          return false;
+          alert("Sheet 'Karyawan' masih kosong. Data tabel saat ini tetap dipertahankan.");
+          return;
         }
 
         dataKaryawan = listRaw.map((item, idx) => normalisasiKaryawan(item, idx));
@@ -1526,16 +1564,10 @@
 
         simpanCacheLokalKaryawan();
         renderSemua();
-        if (tampilkanNotif) {
-          alert(`🔄 Berhasil memuat ${dataKaryawan.length} data karyawan dari Google Sheet!`);
-        }
-        return true;
+        alert(`🔄 Berhasil memuat ${dataKaryawan.length} data karyawan dari Google Sheet!`);
       } catch (err) {
         console.error("Gagal muat dari Google Sheet:", err);
-        if (tampilkanNotif) {
-          alert(`❌ Gagal memuat data dari Google Sheet.\nDetail: ${err.message}`);
-        }
-        return false;
+        alert(`❌ Gagal memuat data dari Google Sheet.\nDetail: ${err.message}`);
       } finally {
         if (btnMuat) {
           btnMuat.disabled = false;
@@ -1658,7 +1690,6 @@
       const tunjanganBlnDipilih = getTunjanganBulan(item, labelBulanAktif);
       const tunjanganDesember = Number(item.tunjanganBulanan?.desember) || 0;
       const thrBulanDipilih = getThrBulan(item, labelBulanAktif);
-      const thrDesember = getThrBulan(item, "DESEMBER");
 
       const penerimaanTunaiBulanan = gapok + thrBulanDipilih + tunjanganBlnDipilih;
       const brutoBulanan = penerimaanTunaiBulanan + bpjsAktif.bpjsKesPt;
@@ -1684,24 +1715,23 @@
       const bpjsKesPtSetahun = bpjsPerBulan.reduce((acc, b) => acc + b.bpjsKesPt, 0);
       const jhtPtSetahun = bpjsPerBulan.reduce((acc, b) => acc + b.jhtPt, 0);
       const jpPtSetahun = bpjsPerBulan.reduce((acc, b) => acc + b.jpPt, 0);
-      const totalBpjsPtSetahun = bpjsKesPtSetahun + jhtPtSetahun + jpPtSetahun;
 
-      const pendapatanPokokPlusBpjsPtSetahun = gapokSetahun + totalBpjsPtSetahun;
-      const totalTunjPlusThrSetahun = totalTunjanganThn + thrMaster;
-      const totalPendapatanSetahun = pendapatanPokokPlusBpjsPtSetahun + totalTunjPlusThrSetahun;
+      const totalPendapatanSetahun = gapokSetahun + totalTunjanganThn + thrMaster + bpjsKesPtSetahun;
 
-      const biayaJab = Math.min(6000000, Math.round(pendapatanPokokPlusBpjsPtSetahun * 0.05));
-      const netoThn = Math.max(0, pendapatanPokokPlusBpjsPtSetahun - biayaJab);
+      const biayaJab = Math.min(6000000, Math.round(totalPendapatanSetahun * 0.05));
+      const netoThn = Math.max(0, totalPendapatanSetahun - biayaJab);
       const pkp = Math.max(0, Math.floor((netoThn - ptkp) / 1000) * 1000);
       const pphSetahun = hitungTarifProgresif(pkp);
 
-      const selisihPphSetahunMinusJanNov = pphSetahun - totalPphJanNov;
-
-      const bpjsDesember = bpjsPerBulan[11];
-      const gajiPlusThrPlusTunjDesember = gapok + thrDesember + tunjanganDesember;
-      const thp12Bulan = gajiPlusThrPlusTunjDesember - selisihPphSetahunMinusJanNov - bpjsDesember.totalBpjsKry;
+      const pphMasaTerakhir = pphSetahun - totalPphJanNov;
 
       const totalBpjsKry12Bulan = bpjsPerBulan.reduce((acc, b) => acc + b.totalBpjsKry, 0);
+      const totalPenerimaanTunai12Bulan = gapokSetahun + totalTunjanganThn + thrMaster;
+      const thp12Bulan = totalPenerimaanTunai12Bulan - pphSetahun - totalBpjsKry12Bulan;
+
+      const bpjsDesember = bpjsPerBulan[11];
+      const penerimaanDesember = gapok + getThrBulan(item, "DESEMBER") + tunjanganDesember;
+      const thpDesemberRekonsiliasi = penerimaanDesember - pphMasaTerakhir - bpjsDesember.totalBpjsKry;
 
       return {
         ...item,
@@ -1709,7 +1739,6 @@
         bln: blnSetahun,
         thrMaster,
         thrBulanDipilih,
-        thrDesember,
         bpjsKesKryBln: bpjsAktif.bpjsKesKry,
         jhtKryBln: bpjsAktif.jhtKry,
         jpKryBln: bpjsAktif.jpKry,
@@ -1722,9 +1751,6 @@
         bpjsKesPtSetahun,
         jhtPtSetahun,
         jpPtSetahun,
-        totalBpjsPtSetahun,
-        pendapatanPokokPlusBpjsPtSetahun,
-        totalTunjPlusThrSetahun,
         totalTunjanganThn,
         tunjanganBlnDipilih,
         tunjanganDesember,
@@ -1741,10 +1767,10 @@
         netoThn,
         pkp,
         pphSetahun,
-        selisihPphSetahunMinusJanNov,
-        bpjsDesember,
-        gajiPlusThrPlusTunjDesember,
+        selisihPphSetahunMinusJanNov: pphMasaTerakhir,
         totalBpjsKry12Bulan,
+        penerimaanDesember,
+        thpDesemberRekonsiliasi,
         thp12Bulan
       };
     }
@@ -1761,10 +1787,6 @@
         document.getElementById("lockScreen").classList.add("hidden");
         document.getElementById("appShell").classList.remove("hidden");
         renderSemua();
-        if (!sudahSinkronAwalSheet && getAppsScriptUrl()) {
-          sudahSinkronAwalSheet = true;
-          muatDariGoogleSheet(false);
-        }
       } else {
         errEl.textContent = "❌ Sandi tidak sesuai. Silakan coba lagi.";
       }
@@ -2050,18 +2072,13 @@
         brutoBulanan: 0,
         pphBulanan: 0,
         totalBpjsKryBln: 0,
-        gapokSetahun: 0,
-        totalBpjsPtSetahun: 0,
-        pendapatanPokokPlusBpjsPtSetahun: 0,
-        totalTunjPlusThrSetahun: 0,
+        takeHomePayBulanan: 0,
         totalPendapatanSetahun: 0,
         biayaJab: 0,
         netoThn: 0,
         pkp: 0,
         pphSetahun: 0,
         totalPphJanNov: 0,
-        selisihPph: 0,
-        gajiPlusThrPlusTunjDesember: 0,
         thp12Bulan: 0
       };
 
@@ -2075,18 +2092,13 @@
         rekap.brutoBulanan += k.brutoBulanan;
         rekap.pphBulanan += k.pphBulanan;
         rekap.totalBpjsKryBln += k.totalBpjsKryBln;
-        rekap.gapokSetahun += k.gapokSetahun;
-        rekap.totalBpjsPtSetahun += k.totalBpjsPtSetahun;
-        rekap.pendapatanPokokPlusBpjsPtSetahun += k.pendapatanPokokPlusBpjsPtSetahun;
-        rekap.totalTunjPlusThrSetahun += k.totalTunjPlusThrSetahun;
+        rekap.takeHomePayBulanan += k.takeHomePayBulanan;
         rekap.totalPendapatanSetahun += k.totalPendapatanSetahun;
         rekap.biayaJab += k.biayaJab;
         rekap.netoThn += k.netoThn;
         rekap.pkp += k.pkp;
         rekap.pphSetahun += k.pphSetahun;
         rekap.totalPphJanNov += k.totalPphJanNov;
-        rekap.selisihPph += k.selisihPphSetahunMinusJanNov;
-        rekap.gajiPlusThrPlusTunjDesember += k.gajiPlusThrPlusTunjDesember;
         rekap.thp12Bulan += k.thp12Bulan;
 
         return `
@@ -2105,18 +2117,13 @@
             <td class="num">${formatPersen(k.tarifTer)}</td>
             <td class="num">${formatRupiah(k.pphBulanan)}</td>
             <td class="num">${formatRupiah(k.totalBpjsKryBln)}</td>
-            <td class="num">${formatRupiah(k.gapokSetahun)}</td>
-            <td class="num">${formatRupiah(k.totalBpjsPtSetahun)}</td>
-            <td class="num">${formatRupiah(k.pendapatanPokokPlusBpjsPtSetahun)}</td>
-            <td class="num">${formatRupiah(k.totalTunjPlusThrSetahun)}</td>
-            <td class="num"><strong>${formatRupiah(k.totalPendapatanSetahun)}</strong></td>
+            <td class="num"><strong>${formatRupiah(k.takeHomePayBulanan)}</strong></td>
+            <td class="num">${formatRupiah(k.totalPendapatanSetahun)}</td>
             <td class="num">${formatRupiah(k.biayaJab)}</td>
             <td class="num">${formatRupiah(k.netoThn)}</td>
             <td class="num">${formatRupiah(k.pkp)}</td>
             <td class="num"><strong>${formatRupiah(k.pphSetahun)}</strong></td>
             <td class="num">${formatRupiah(k.totalPphJanNov)}</td>
-            <td class="num">${formatRupiah(k.selisihPphSetahunMinusJanNov)}</td>
-            <td class="num">${formatRupiah(k.gajiPlusThrPlusTunjDesember)}</td>
             <td class="num"><strong>${formatRupiah(k.thp12Bulan)}</strong></td>
             <td>
               <button type="button" class="btn-secondary" style="padding:5px 9px; font-size:0.78rem;" onclick="bukaSlipUntuk(${k.id})">Slip</button>
@@ -2138,18 +2145,13 @@
           <td class="num">-</td>
           <td class="num">${formatRupiah(rekap.pphBulanan)}</td>
           <td class="num">${formatRupiah(rekap.totalBpjsKryBln)}</td>
-          <td class="num">${formatRupiah(rekap.gapokSetahun)}</td>
-          <td class="num">${formatRupiah(rekap.totalBpjsPtSetahun)}</td>
-          <td class="num">${formatRupiah(rekap.pendapatanPokokPlusBpjsPtSetahun)}</td>
-          <td class="num">${formatRupiah(rekap.totalTunjPlusThrSetahun)}</td>
+          <td class="num">${formatRupiah(rekap.takeHomePayBulanan)}</td>
           <td class="num">${formatRupiah(rekap.totalPendapatanSetahun)}</td>
           <td class="num">${formatRupiah(rekap.biayaJab)}</td>
           <td class="num">${formatRupiah(rekap.netoThn)}</td>
           <td class="num">${formatRupiah(rekap.pkp)}</td>
           <td class="num">${formatRupiah(rekap.pphSetahun)}</td>
           <td class="num">${formatRupiah(rekap.totalPphJanNov)}</td>
-          <td class="num">${formatRupiah(rekap.selisihPph)}</td>
-          <td class="num">${formatRupiah(rekap.gajiPlusThrPlusTunjDesember)}</td>
           <td class="num">${formatRupiah(rekap.thp12Bulan)}</td>
           <td>-</td>
         </tr>
@@ -2196,9 +2198,14 @@
       if (!is12Bulan) {
         document.getElementById("slipPaper").innerHTML = `
           <table class="slip-meta-box">
+            <colgroup>
+              <col style="width: 110px;">
+              <col style="width: 18px;">
+              <col>
+            </colgroup>
             <tr>
-              <td style="width:105px;">Nama</td>
-              <td style="width:14px;">:</td>
+              <td>Nama</td>
+              <td>:</td>
               <td><strong>${k.nama}</strong></td>
             </tr>
             <tr>
@@ -2219,6 +2226,13 @@
           </table>
 
           <table class="slip-table">
+            <colgroup>
+              <col style="width: 36%;">
+              <col style="width: 26px;">
+              <col style="width: 15%;">
+              <col style="width: 26px;">
+              <col style="width: 17%;">
+            </colgroup>
             <thead>
               <tr>
                 <th style="text-align:left;">DESKRIPSI</th>
@@ -2298,7 +2312,7 @@
                 <td class="rp-val"></td>
               </tr>
               <tr class="slip-total">
-                <td>TAKE HOME PAY (1 BULAN = Penerimaan Tunai − PPh 21 − BPJS Kry)</td>
+                <td>TAKE HOME PAY (Penerimaan Tunai − PPh 21 − BPJS Kry)</td>
                 <td class="rp-curr">Rp</td>
                 <td class="rp-val">${formatNominalPolos(k.takeHomePayBulanan)}</td>
                 <td class="rp-curr"></td>
@@ -2327,16 +2341,22 @@
 
       document.getElementById("slipPaper").innerHTML = `
         <table class="slip-meta-box">
+          <colgroup>
+            <col style="width: 110px;">
+            <col style="width: 18px;">
+            <col>
+            <col style="width: 44%;">
+          </colgroup>
           <tr>
-            <td style="width:105px;">Nama</td>
-            <td style="width:14px;">:</td>
+            <td>Nama</td>
+            <td>:</td>
             <td><strong>${k.nama}</strong></td>
             <td style="text-align:right;">Periode: <strong>12 Bulan / Setahun</strong></td>
           </tr>
           <tr>
             <td>Jabatan</td>
             <td>:</td>
-            <td>${k.jabatan || "staff"}</td>
+            <td>${k.jabatan || "helper office"}</td>
             <td style="text-align:right;">PTKP (${k.status}): <strong>${formatRupiah(k.ptkp)}</strong></td>
           </tr>
           <tr>
@@ -2348,6 +2368,11 @@
         </table>
 
         <table class="slip-table">
+          <colgroup>
+            <col style="width: 66%;">
+            <col style="width: 28px;">
+            <col>
+          </colgroup>
           <thead>
             <tr>
               <th style="text-align:left;">URAIAN PERHITUNGAN SETAHUN (12 BULAN)</th>
@@ -2361,42 +2386,27 @@
               <td class="rp-val">${formatNominalPolos(k.gapokSetahun)}</td>
             </tr>
             <tr>
-              <td>BPJS Kesehatan PT (4% × 12 Bln)</td>
+              <td>Total Tunjangan (12 Bulan) + THR</td>
+              <td class="rp-curr">Rp</td>
+              <td class="rp-val">${formatNominalPolos(k.totalTunjanganThn + k.thrMaster)}</td>
+            </tr>
+            <tr>
+              <td>BPJS Kesehatan PT (4% × 12 Bln, maks Rp12 jt/bln)</td>
               <td class="rp-curr">Rp</td>
               <td class="rp-val">${formatNominalPolos(k.bpjsKesPtSetahun)}</td>
             </tr>
             <tr>
-              <td>JHT Perusahaan (3,7% × 12 Bln)</td>
-              <td class="rp-curr">Rp</td>
-              <td class="rp-val">${formatNominalPolos(k.jhtPtSetahun)}</td>
-            </tr>
-            <tr>
-              <td>JP Perusahaan (2% × 12 Bln)</td>
-              <td class="rp-curr">Rp</td>
-              <td class="rp-val">${formatNominalPolos(k.jpPtSetahun)}</td>
-            </tr>
-            <tr>
-              <td><strong>Pendapatan Pokok + BPJS PT Setahun</strong></td>
-              <td class="rp-curr" style="font-weight:700;">Rp</td>
-              <td class="rp-val" style="font-weight:700;">${formatNominalPolos(k.pendapatanPokokPlusBpjsPtSetahun)}</td>
-            </tr>
-            <tr>
-              <td>Total Tunjangan (12 Bulan) + THR</td>
-              <td class="rp-curr">Rp</td>
-              <td class="rp-val">${formatNominalPolos(k.totalTunjPlusThrSetahun)}</td>
-            </tr>
-            <tr>
-              <td><strong>Total Pendapatan Setahun</strong></td>
+              <td><strong>Total Penghasilan Bruto Setahun</strong></td>
               <td class="rp-curr" style="font-weight:700;">Rp</td>
               <td class="rp-val" style="font-weight:700;">${formatNominalPolos(k.totalPendapatanSetahun)}</td>
             </tr>
             <tr class="slip-highlight-row">
-              <td>1. Biaya Jabatan (5% Pend. Pokok+BPJS PT, maks. Rp6.000.000)</td>
+              <td>1. Biaya Jabatan (5% Bruto Setahun, maks. Rp6.000.000)</td>
               <td class="rp-curr">Rp</td>
               <td class="rp-val">${formatNominalPolos(k.biayaJab)}</td>
             </tr>
             <tr>
-              <td>2. Penghasilan Neto Setahun (Pend. Pokok+BPJS PT − Biaya Jabatan)</td>
+              <td>2. Penghasilan Neto Setahun (Bruto Setahun − Biaya Jabatan)</td>
               <td class="rp-curr" style="font-weight:700;">Rp</td>
               <td class="rp-val" style="font-weight:700;">${formatNominalPolos(k.netoThn)}</td>
             </tr>
@@ -2406,37 +2416,32 @@
               <td class="rp-val">${formatNominalPolos(k.ptkp)}</td>
             </tr>
             <tr>
-              <td>4. Penghasilan Kena Pajak (PKP = Neto − PTKP)</td>
+              <td>4. Penghasilan Kena Pajak (PKP = Neto − PTKP, dibulatkan ribuan ke bawah)</td>
               <td class="rp-curr" style="font-weight:700;">Rp</td>
               <td class="rp-val" style="font-weight:700;">${formatNominalPolos(k.pkp)}</td>
             </tr>
             <tr class="slip-highlight-row">
-              <td>5. PPh 21 Setahun</td>
+              <td>5. PPh 21 Setahun (Tarif Pasal 17)</td>
               <td class="rp-curr">Rp</td>
               <td class="rp-val">${formatNominalPolos(k.pphSetahun)}</td>
             </tr>
             <tr>
-              <td>PPh 21 Bulan Januari s.d. November</td>
+              <td>PPh 21 Masa Januari s.d. November (TER)</td>
               <td class="rp-curr">Rp</td>
               <td class="rp-val">${formatNominalPolos(k.totalPphJanNov)}</td>
             </tr>
             <tr>
-              <td><strong>PPh 21 Setahun − PPh 21 (Jan–Nov)</strong></td>
+              <td><strong>PPh 21 Masa Pajak Terakhir / Selisih (Setahun − Jan–Nov)</strong></td>
               <td class="rp-curr" style="font-weight:700;">Rp</td>
               <td class="rp-val" style="font-weight:700;">${formatNominalPolos(k.selisihPphSetahunMinusJanNov)}</td>
             </tr>
             <tr>
-              <td>Potongan BPJS Karyawan 1 Bulan (Kes 1% + JHT 2% + JP 1%)</td>
+              <td>Total Potongan BPJS Karyawan (12 Bulan)</td>
               <td class="rp-curr">Rp</td>
-              <td class="rp-val">${formatNominalPolos(k.bpjsDesember.totalBpjsKry)}</td>
-            </tr>
-            <tr>
-              <td>Gaji Sebulan + THR + Tunjangan Bulan Desember</td>
-              <td class="rp-curr">Rp</td>
-              <td class="rp-val">${formatNominalPolos(k.gajiPlusThrPlusTunjDesember)}</td>
+              <td class="rp-val">${formatNominalPolos(k.totalBpjsKry12Bulan)}</td>
             </tr>
             <tr class="slip-total">
-              <td>TAKE HOME PAY (Gaji + THR + Tunj. Des − Selisih PPh 21 − BPJS Kry 1 Bln)</td>
+              <td>TAKE HOME PAY AKUMULASI 12 BULAN (Tunai 12 Bln − PPh 21 Thn − BPJS Kry 12 Bln)</td>
               <td class="rp-curr">Rp</td>
               <td class="rp-val">${formatNominalPolos(k.thp12Bulan)}</td>
             </tr>
@@ -2444,7 +2449,7 @@
         </table>
 
         <div class="slip-info-box">
-          <strong>Rincian Potongan BPJS Karyawan (1 Bulan — Desember):</strong> BPJS Kes (1%) = ${formatRupiah(k.bpjsDesember.bpjsKesKry)} • JHT (2%) = ${formatRupiah(k.bpjsDesember.jhtKry)} • JP (1%) = ${formatRupiah(k.bpjsDesember.jpKry)} • Total = <strong>${formatRupiah(k.bpjsDesember.totalBpjsKry)}</strong>.<br/>
+          <strong>Potongan BPJS Karyawan Bulan ${namaBulan}:</strong> BPJS Kes (1%) = ${formatRupiah(k.bpjsKesKryBln)} • JHT (2%) = ${formatRupiah(k.jhtKryBln)} • JP (1%) = ${formatRupiah(k.jpKryBln)} • Total = <strong>${formatRupiah(k.totalBpjsKryBln)}</strong>.<br/>
           <strong>Referensi Tarif PTKP Tahunan:</strong><br/>
           • <strong>Tidak Kawin (TK):</strong> TK/0 = Rp54.000.000 • TK/1 = Rp58.500.000 • TK/2 = Rp63.000.000 • TK/3 = Rp67.500.000<br/>
           • <strong>Kawin (K):</strong> K/0 = Rp58.500.000 • K/1 = Rp63.000.000 • K/2 = Rp67.500.000 • K/3 = Rp72.000.000<br/>
@@ -2519,13 +2524,6 @@
             }
           },
           tahunan: {
-            gapokSetahun: thnCalc.gapokSetahun,
-            bpjsKesPtSetahun: thnCalc.bpjsKesPtSetahun,
-            jhtPtSetahun: thnCalc.jhtPtSetahun,
-            jpPtSetahun: thnCalc.jpPtSetahun,
-            totalBpjsPtSetahun: thnCalc.totalBpjsPtSetahun,
-            pendapatanPokokPlusBpjsPtSetahun: thnCalc.pendapatanPokokPlusBpjsPtSetahun,
-            totalTunjPlusThrSetahun: thnCalc.totalTunjPlusThrSetahun,
             totalPendapatanSetahun: thnCalc.totalPendapatanSetahun,
             totalTunjanganThn: thnCalc.totalTunjanganThn,
             biayaJab: thnCalc.biayaJab,
@@ -2535,10 +2533,8 @@
             pphSetahun: thnCalc.pphSetahun,
             totalPphJanNov: thnCalc.totalPphJanNov,
             selisihPph: thnCalc.selisihPphSetahunMinusJanNov,
-            bpjsKry1BulanDes: thnCalc.bpjsDesember.totalBpjsKry,
-            gajiPlusThrPlusTunjDesember: thnCalc.gajiPlusThrPlusTunjDesember,
             totalBpjsKry12Bulan: thnCalc.totalBpjsKry12Bulan,
-            thp: thnCalc.thp12Bulan
+            thp12Bulan: thnCalc.thp12Bulan
           }
         };
       });
