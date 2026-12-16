@@ -1732,6 +1732,7 @@
       const bpjsDesember = bpjsPerBulan[11];
       const penerimaanDesember = gapok + getThrBulan(item, "DESEMBER") + tunjanganDesember;
       const thpDesemberRekonsiliasi = penerimaanDesember - pphMasaTerakhir - bpjsDesember.totalBpjsKry;
+      const thp12BulanDesember = penerimaanDesember - pphMasaTerakhir - bpjsAktif.totalBpjsKry;
 
       return {
         ...item,
@@ -1771,7 +1772,8 @@
         totalBpjsKry12Bulan,
         penerimaanDesember,
         thpDesemberRekonsiliasi,
-        thp12Bulan
+        thp12Bulan,
+        thp12BulanDesember
       };
     }
 
@@ -2436,14 +2438,19 @@
               <td class="rp-val" style="font-weight:700;">${formatNominalPolos(k.selisihPphSetahunMinusJanNov)}</td>
             </tr>
             <tr>
-              <td>Total Potongan BPJS Karyawan (12 Bulan)</td>
+              <td>Potongan BPJS Karyawan 1 Bulan (Kes 1% + JHT 2% + JP 1%)</td>
               <td class="rp-curr">Rp</td>
-              <td class="rp-val">${formatNominalPolos(k.totalBpjsKry12Bulan)}</td>
+              <td class="rp-val">${formatNominalPolos(k.totalBpjsKryBln)}</td>
+            </tr>
+            <tr>
+              <td><strong>Gaji Sebulan + THR + Tunjangan Bulan Desember</strong></td>
+              <td class="rp-curr" style="font-weight:700;">Rp</td>
+              <td class="rp-val" style="font-weight:700;">${formatNominalPolos(k.penerimaanDesember)}</td>
             </tr>
             <tr class="slip-total">
-              <td>TAKE HOME PAY AKUMULASI 12 BULAN (Tunai 12 Bln − PPh 21 Thn − BPJS Kry 12 Bln)</td>
+              <td>TAKE HOME PAY (Gaji + Tunj. Des − Selisih PPh 21 − BPJS Kry 1 Bulan)</td>
               <td class="rp-curr">Rp</td>
-              <td class="rp-val">${formatNominalPolos(k.thp12Bulan)}</td>
+              <td class="rp-val">${formatNominalPolos(k.thp12BulanDesember)}</td>
             </tr>
           </tbody>
         </table>
@@ -2534,7 +2541,10 @@
             totalPphJanNov: thnCalc.totalPphJanNov,
             selisihPph: thnCalc.selisihPphSetahunMinusJanNov,
             totalBpjsKry12Bulan: thnCalc.totalBpjsKry12Bulan,
-            thp12Bulan: thnCalc.thp12Bulan
+            totalBpjsKry1Bulan: blnCalc.totalBpjsKryBln,
+            penerimaanDesember: thnCalc.penerimaanDesember,
+            thp12Bulan: thnCalc.thp12Bulan,
+            thp12BulanDesember: thnCalc.thp12BulanDesember
           }
         };
       });
